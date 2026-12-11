@@ -1,12 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net472;net48;net481;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net472;net48;net481;net10.0</TargetFrameworks>
     <RootNamespace>Qwiq</RootNamespace>
     <AssemblyName>Qwiq.Core.UnitTests</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Link polyfill files from Qwiq.Core for compatibility on older frameworks -->
+    <Compile Include="..\..\src\Qwiq.Core\Compatibility\NullableAttributes.cs" Link="Compatibility\NullableAttributes.cs" />
+    <Compile Include="..\..\src\Qwiq.Core\Compatibility\EmbeddedAttribute.cs" Link="Compatibility\EmbeddedAttribute.cs" />
+    <Compile Include="..\..\src\Qwiq.Core\Compatibility\CallerArgumentExpressionAttribute.cs" Link="Compatibility\CallerArgumentExpressionAttribute.cs" />
+    <Compile Include="..\..\src\Qwiq.Core\Compatibility\ArgumentNullExceptionPolyfill.cs" Link="Compatibility\ArgumentNullExceptionPolyfill.cs" />
+    <Compile Include="..\..\src\Qwiq.Core\Compatibility\ArgumentOutOfRangeExceptionPolyfill.cs" Link="Compatibility\ArgumentOutOfRangeExceptionPolyfill.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

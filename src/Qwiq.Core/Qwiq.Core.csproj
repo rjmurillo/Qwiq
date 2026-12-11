@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net472;net48;net481;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net472;net48;net481;net10.0</TargetFrameworks>
     <RootNamespace>Qwiq</RootNamespace>
     <AssemblyName>Qwiq.Core</AssemblyName>
     <Description>QWIQ Core - Quick Work Item Query library for Azure DevOps / TFS</Description>
@@ -50,8 +50,8 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- Framework-specific PublicAPI files for polyfill types that only exist in net472 -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+  <!-- Framework-specific PublicAPI files for serialization constructors that only exist in .NET Framework -->
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
     <AdditionalFiles Include="PublicAPI.Shipped.net472.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.net472.txt" />
   </ItemGroup>
