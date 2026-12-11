@@ -16,7 +16,9 @@ jobs:
         if: >-
           ${{ !((github.event.pull_request.user.login == 'dependabot[bot]' &&
             (startsWith(github.event.pull_request.title, 'Bump ') ||
-             startsWith(github.event.pull_request.title, 'deps: Bump '))) ||
+             startsWith(github.event.pull_request.title, 'deps: Bump ') ||
+             startsWith(github.event.pull_request.title, 'deps(deps): bump ') ||
+             startsWith(github.event.pull_request.title, 'deps(deps-dev): bump '))) ||
             (github.event.pull_request.user.login == 'renovate[bot]' &&
             (startsWith(github.event.pull_request.title, 'Update ') ||
              startsWith(github.event.pull_request.title, 'deps: Update ')))) }}
