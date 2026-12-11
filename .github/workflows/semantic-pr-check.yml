@@ -13,5 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6
+        if: >-
+          ${{ !((github.event.pull_request.user.login == 'dependabot[bot]' &&
+            (startsWith(github.event.pull_request.title, 'Bump ') ||
+             startsWith(github.event.pull_request.title, 'deps: Bump ') ||
+             startsWith(github.event.pull_request.title, 'deps(deps): bump ') ||
+             startsWith(github.event.pull_request.title, 'deps(deps-dev): bump '))) ||
+            (github.event.pull_request.user.login == 'renovate[bot]' &&
+            (startsWith(github.event.pull_request.title, 'Update ') ||
+             startsWith(github.event.pull_request.title, 'deps: Update ')))) }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
