@@ -15,14 +15,25 @@ namespace Qwiq
             if (ReferenceEquals(x, y)) return true;
             if (x.Count != y.Count) return false;
 
+            // Snapshot lookup keys can differ from the field IDs. Match actual IDs on both sides.
+            var remaining = new Dictionary<int, IField>(x.Count);
             for (var i = 0; i < x.Count; i++)
             {
-                var field = x is FieldCollection live ? live.GetFieldForComparison(live.Definitions[i]) : x[i];
-                var other = Find(y, field.Id);
-                if (!GenericComparer<IField>.Default.Equals(field, other)) return false;
+                var field = GetField(x, i);
+                if (remaining.ContainsKey(field.Id)) return false;
+                remaining.Add(field.Id, field);
             }
 
-            return true;
+            for (var i = 0; i < y.Count; i++)
+            {
+                var field = GetField(y, i);
+                if (!remaining.TryGetValue(field.Id, out var other) ||
+                    !GenericComparer<IField>.Default.Equals(other, field)) return false;
+
+                remaining.Remove(field.Id);
+            }
+
+            return remaining.Count == 0;
         }
 
         public int GetHashCode(IReadOnlyObjectWithIdCollection<IField, int> obj)
@@ -40,16 +51,11 @@ namespace Qwiq
             return hash;
         }
 
-        private static IField? Find(IReadOnlyObjectWithIdCollection<IField, int> fields, int id)
+        private static IField GetField(IReadOnlyObjectWithIdCollection<IField, int> fields, int index)
         {
-            if (fields is FieldCollection live)
-            {
-                return live.Definitions.TryGetById(id, out var definition) && definition != null
-                    ? live.GetFieldForComparison(definition)
-                    : null;
-            }
-
-            return fields.TryGetById(id, out var field) ? field : null;
+            return fields is FieldCollection live
+                ? live.GetFieldForComparison(live.Definitions[index])
+                : fields[index];
         }
 
         // A SOAP call can compare the target with its own interface proxy.

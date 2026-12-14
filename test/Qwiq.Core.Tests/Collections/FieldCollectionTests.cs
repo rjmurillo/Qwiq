@@ -408,9 +408,23 @@ namespace Qwiq.Collections
             other.MoveNext().ShouldBeFalse();
         }
 
+        [TestMethod]
+        public void Then_custom_lookup_keys_do_not_change_field_equality()
+        {
+            var fields = new List<IField> { _fieldCollection1["Title"] };
+            var first = new FieldSnapshot(fields);
+            var second = new FieldSnapshot(fields, 1);
+
+            first.Equals(second).ShouldBeTrue();
+            second.Equals(first).ShouldBeTrue();
+            new HashSet<FieldSnapshot> { first, second }.Count.ShouldBe(1);
+            new HashSet<FieldSnapshot> { second, first }.Count.ShouldBe(1);
+        }
+
         private sealed class FieldSnapshot : ReadOnlyObjectWithIdCollection<IField, int>
         {
-            public FieldSnapshot(List<IField> fields) : base(fields)
+            public FieldSnapshot(List<IField> fields, int offset = 0)
+                : base(fields, field => field.ReferenceName!, field => field.Id + offset)
             {
             }
         }
