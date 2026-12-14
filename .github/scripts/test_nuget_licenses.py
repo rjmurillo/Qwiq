@@ -51,6 +51,21 @@ class LicensePolicyTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "License review required"):
                         check_archive(self._archive, "sample", "2.0.0", self._policy)
 
+    def test_rejects_unsafe_or_ambiguous_metadata(self):
+        license_element = '<license type="expression">MIT</license>'
+        valid = f"<package><metadata>{license_element}</metadata></package>"
+        for case, data in {
+            "document type": "<!DOCTYPE package>" + valid,
+            "two licenses": valid.replace(license_element, license_element * 2),
+            "malformed": valid[:-1],
+            "oversized": valid + " " * (1024 * 1024),
+        }.items():
+            with self.subTest(case=case):
+                with ZipFile(self._archive, "w") as package:
+                    package.writestr("sample.nuspec", data)
+                with self.assertRaises(ValueError):
+                    check_archive(self._archive, "sample", "2.0.0", self._policy)
+
     def test_mixed_versions_and_removals(self):
         update = dict(self._change, version="1.0.1")
         verify_changes(

@@ -4,10 +4,11 @@ import csv
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
-from xml.etree import ElementTree
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,19 +42,35 @@ def check_archive(path, name, version, policy):
         return True
 
     # Different versions can coexist, e.g. TestPlatform.ObjectModel 18.0.1 is MIT.
-    with ZipFile(path) as archive:
-        (manifest,) = [p for p in archive.namelist() if p.lower().endswith(".nuspec")]
-        license_node = ElementTree.fromstring(archive.read(manifest)).find(".//{*}license")
-    if license_node is None or license_node.get("type") != "expression" or license_node.text not in STANDARD:
+    if read_expression(path) not in STANDARD:
         raise ValueError(f"License review required for {name} {version}")
     return False
 
 
-def verify_restore(root, policy):
-    names = {name for name, _ in policy}
-    checked = {}
-    projects = defaultdict(set)
-    standard = defaultdict(set)
+def read_expression(path):
+    # Use the runner's existing .NET XML reader with DTD processing disabled.
+    with ZipFile(path) as archive:
+        (manifest,) = [p for p in archive.infolist() if p.filename.lower().endswith(".nuspec")]
+        if manifest.file_size > 1024 * 1024:
+            raise ValueError("Oversized NuGet manifest")
+        data = archive.read(manifest)
+    reader = Path(__file__).with_name("Read-NuGetLicense.ps1")
+    pwsh = shutil.which("pwsh")
+    if not pwsh:
+        raise RuntimeError("PowerShell is required for NuGet license verification")
+    result = subprocess.run(
+        [pwsh, "-NoProfile", "-NonInteractive", "-File", reader],
+        input=data,
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    if result.returncode:
+        raise ValueError("Invalid NuGet manifest")
+    return result.stdout.decode().strip()
+
+
+def restored_archives(root, names):
     for path in (root / "artifacts/obj").glob("*/project.assets.json"):
         assets = json.loads(path.read_text(encoding="utf-8-sig"))
         project = Path(assets["project"]["restore"]["projectPath"]).relative_to(root).as_posix()
@@ -62,17 +79,47 @@ def verify_restore(root, policy):
             if metadata["type"] != "package" or name not in names:
                 continue
             relative = Path(metadata["path"]) / f"{name}.{version}.nupkg"
-            candidates = (Path(folder) / relative for folder in assets["packageFolders"])
-            archive = next((file for file in candidates if file.is_file()), None)
-            if archive is None:
-                raise ValueError(f"Missing archive for {package}")
-            if archive not in checked:
-                checked[archive] = check_archive(archive, name, version, policy)
-            evidence = projects if checked[archive] else standard
-            evidence[(name, version)].add(project)
+            yield project, name, version, find_archive(assets["packageFolders"], relative)
+
+
+def find_archive(folders, relative):
+    for folder in folders:
+        path = Path(folder) / relative
+        if path.is_file():
+            return path
+    raise ValueError(f"Missing archive for {relative}")
+
+
+def verify_restore(root, policy):
+    names = {name for name, _ in policy}
+    checked = {}
+    projects = defaultdict(set)
+    standard = defaultdict(set)
+    for project, name, version, archive in restored_archives(root, names):
+        if archive not in checked:
+            checked[archive] = check_archive(archive, name, version, policy)
+        evidence = projects if checked[archive] else standard
+        evidence[(name, version)].add(project)
     if not checked:
         raise ValueError("No reviewed packages found in the restored solution")
     return projects, standard
+
+
+def matches_project(evidence, name, version, manifest):
+    # Centrally managed references can appear as >= 0. Resolve them only against
+    # the specific restored project that GitHub identified.
+    return any(
+        name == n and version in (v, ">= 0") and manifest in paths for (n, v), paths in evidence.items()
+    )
+
+
+def has_evidence(change, projects, standard):
+    name, version, manifest = change["name"].lower(), change["version"], change["manifest"]
+    if (name, version) in projects or change["license"] in STANDARD:
+        return True
+    if version == ">= 0" and matches_project(projects, name, version, manifest):
+        return True
+    return change["license"] is None and matches_project(standard, name, version, manifest)
 
 
 def verify_changes(changes, projects, standard):
@@ -82,24 +129,10 @@ def verify_changes(changes, projects, standard):
     for change in changes:
         if change["change_type"] == "removed" or change["ecosystem"].lower() != "nuget":
             continue
-        name = change["name"].lower()
-        if name not in active or change["license"] in STANDARD:
-            continue
-        version = change["version"]
-        manifest = change["manifest"]
-        if (name, version) in projects:
-            continue
-        # GitHub reports centrally managed PackageReference entries as >= 0.
-        # Resolve only against the same restored project, never a different manifest.
-        if version == ">= 0" and any(n == name and manifest in paths for (n, _), paths in projects.items()):
-            continue
-        # A second version may have its own standard license even when GitHub
-        # has no license data. Only trust that evidence for the project restored.
-        if change["license"] is None and any(
-            name == n and version in (v, ">= 0") and manifest in paths for (n, v), paths in standard.items()
-        ):
-            continue
-        raise ValueError(f"Unreviewed dependency {name} {version} in {manifest}")
+        if change["name"].lower() in active and not has_evidence(change, projects, standard):
+            raise ValueError(
+                f"Unreviewed dependency {change['name']} {change['version']} in {change['manifest']}"
+            )
 
 
 if __name__ == "__main__":
