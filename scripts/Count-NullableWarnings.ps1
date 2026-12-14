@@ -195,7 +195,8 @@ annotations, then rerun this report to check the warning counts.
 "@
 
 # Save report
-$reportFullPath = [System.IO.Path]::GetFullPath($ReportPath, $repoRoot)
+$normalizedPath = $ReportPath.Replace('\', [System.IO.Path]::DirectorySeparatorChar)
+$reportFullPath = [System.IO.Path]::GetFullPath($normalizedPath, $repoRoot)
 $reportDir = [System.IO.Path]::GetDirectoryName($reportFullPath)
 if (-not (Test-Path $reportDir)) {
     New-Item -Path $reportDir -ItemType Directory -Force | Out-Null
