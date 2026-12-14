@@ -59,10 +59,12 @@ def verify_restore(root, policy, directory):
         key = (name, version)
         if key not in checked:
             checked[key] = check_archive(archive, name, version, policy)
-        if checked[key] and policy[key]["scope"] == "test" and not is_test_project(root, project):
+        if not checked[key]:
+            standard[key].add(project)
+            continue
+        if policy[key]["scope"] == "test" and not is_test_project(root, project):
             raise ValueError(f"Test-only dependency {name} {version} in {project}")
-        evidence = projects if checked[key] else standard
-        evidence[key].add(project)
+        projects[key].add(project)
     if not checked:
         raise ValueError("No reviewed packages found in the restored solution")
     return projects, standard
@@ -86,7 +88,8 @@ def has_evidence(change, policy, projects, standard):
         return False
     if change["license"] in STANDARD:
         return True
-    return change["license"] is None and matches_project(standard, name, version, manifest)
+    unknown = change["license"] in (None, "NOASSERTION", "LicenseRef-github-NOASSERTION")
+    return unknown and matches_project(standard, name, version, manifest)
 
 
 def verify_changes(changes, policy, projects, standard):

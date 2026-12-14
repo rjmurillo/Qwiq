@@ -113,7 +113,7 @@ class LicensePolicyTests(unittest.TestCase):
                 with ZipFile(self._archive, "w") as package:
                     package.writestr(
                         "sample.nuspec",
-                        f'<package><metadata><license type="expression">{expression}</license></metadata></package>',
+                        f'<package xmlns="urn:nuget"><metadata><license type="expression">{expression}</license></metadata></package>',
                     )
                 if expression == "MIT":
                     self.assertFalse(check_archive(self._archive, "sample", "2.0.0", self._policy))
@@ -126,6 +126,8 @@ class LicensePolicyTests(unittest.TestCase):
         valid = f"<package><metadata>{license_element}</metadata></package>"
         for case, data in {
             "document type": "<!DOCTYPE package>" + valid,
+            "external DTD": '<!DOCTYPE package SYSTEM "https://example.invalid/package.dtd">' + valid,
+            "entity": '<!DOCTYPE package [<!ENTITY terms "MIT">]>' + valid.replace("MIT", "&terms;"),
             "two licenses": valid.replace(license_element, license_element * 2),
             "malformed": valid[:-1],
             "oversized": valid + " " * (1024 * 1024),
@@ -156,11 +158,20 @@ class LicensePolicyTests(unittest.TestCase):
 
     def test_standard_version_needs_matching_evidence_when_github_has_no_license(self):
         standard = {("sample", "2.0.0"): {"test/Example.csproj"}}
-        change = dict(self._change, version="2.0.0", license=None, manifest="test/Example.csproj")
-        verify_changes([change, dict(change, version=">= 0")], self._policy, self._projects, standard)
-        for invalid in (dict(change, manifest="other.csproj"), dict(change, license="GPL-3.0")):
-            with self.assertRaisesRegex(ValueError, "Unreviewed"):
-                verify_changes([invalid], self._policy, self._projects, standard)
+        for license_id in (None, "NOASSERTION", "LicenseRef-github-NOASSERTION"):
+            with self.subTest(license_id=license_id):
+                change = dict(
+                    self._change, version="2.0.0", license=license_id, manifest="test/Example.csproj"
+                )
+                verify_changes([change, dict(change, version=">= 0")], self._policy, self._projects, standard)
+                for invalid in (
+                    dict(change, manifest="other.csproj"),
+                    dict(change, version="2.0.1"),
+                    dict(change, license="GPL-3.0"),
+                    dict(change, license="GPL-3.0 AND LicenseRef-github-NOASSERTION"),
+                ):
+                    with self.assertRaisesRegex(ValueError, "Unreviewed"):
+                        verify_changes([invalid], self._policy, self._projects, standard)
 
     def test_missing_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
