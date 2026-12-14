@@ -13,8 +13,14 @@ namespace Qwiq
 
         public bool Equals(IRegisteredLinkTypeCollection? other)
         {
-            if (ReferenceEquals(this, other)) return true;
-            if (other == null || Count != other.Count) return false;
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+            if (other == null || Count != other.Count)
+            {
+                return false;
+            }
 
             return Names(this).SequenceEqual(Names(other), StringComparer.OrdinalIgnoreCase);
         }

@@ -1,26 +1,42 @@
 using System.Collections.Generic;
 using Castle.DynamicProxy;
+using Fields = Qwiq.IReadOnlyObjectWithIdCollection<Qwiq.IField, int>;
 
 namespace Qwiq
 {
-    internal sealed class FieldCollectionComparer : IEqualityComparer<IReadOnlyObjectWithIdCollection<IField, int>>
+    internal sealed class FieldCollectionComparer : IEqualityComparer<Fields>
     {
-        public bool Equals(IReadOnlyObjectWithIdCollection<IField, int>? x, IReadOnlyObjectWithIdCollection<IField, int>? y)
+        bool IEqualityComparer<Fields>.Equals(Fields? x, Fields? y)
         {
-            if (ReferenceEquals(x, y)) return true;
-            if (x == null || y == null) return false;
+            if (ReferenceEquals(x, y))
+            {
+                return true;
+            }
+            if (x == null || y == null)
+            {
+                return false;
+            }
 
             x = Unwrap(x);
             y = Unwrap(y);
-            if (ReferenceEquals(x, y)) return true;
-            if (x.Count != y.Count) return false;
+            if (ReferenceEquals(x, y))
+            {
+                return true;
+            }
+            return x.Count == y.Count && HaveSameFields(x, y);
+        }
 
+        private static bool HaveSameFields(Fields x, Fields y)
+        {
             // Snapshot lookup keys can differ from the field IDs. Match actual IDs on both sides.
             var remaining = new Dictionary<int, IField>(x.Count);
             for (var i = 0; i < x.Count; i++)
             {
                 var field = GetField(x, i);
-                if (remaining.ContainsKey(field.Id)) return false;
+                if (remaining.ContainsKey(field.Id))
+                {
+                    return false;
+                }
                 remaining.Add(field.Id, field);
             }
 
@@ -28,7 +44,10 @@ namespace Qwiq
             {
                 var field = GetField(y, i);
                 if (!remaining.TryGetValue(field.Id, out var other) ||
-                    !GenericComparer<IField>.Default.Equals(other, field)) return false;
+                    !GenericComparer<IField>.Default.Equals(other, field))
+                {
+                    return false;
+                }
 
                 remaining.Remove(field.Id);
             }
@@ -36,9 +55,12 @@ namespace Qwiq
             return remaining.Count == 0;
         }
 
-        public int GetHashCode(IReadOnlyObjectWithIdCollection<IField, int> obj)
+        int IEqualityComparer<Fields>.GetHashCode(Fields obj)
         {
-            if (obj == null) return 0;
+            if (obj == null)
+            {
+                return 0;
+            }
 
             // Field IDs are stable across lookup order and fresh SOAP wrappers.
             obj = Unwrap(obj);
@@ -51,7 +73,7 @@ namespace Qwiq
             return hash;
         }
 
-        private static IField GetField(IReadOnlyObjectWithIdCollection<IField, int> fields, int index)
+        private static IField GetField(Fields fields, int index)
         {
             return fields is FieldCollection live
                 ? live.GetFieldForComparison(live.Definitions[index])
@@ -59,9 +81,9 @@ namespace Qwiq
         }
 
         // A SOAP call can compare the target with its own interface proxy.
-        private static IReadOnlyObjectWithIdCollection<IField, int> Unwrap(IReadOnlyObjectWithIdCollection<IField, int> fields)
+        private static Fields Unwrap(Fields fields)
         {
-            return ProxyUtil.GetUnproxiedInstance(fields) as IReadOnlyObjectWithIdCollection<IField, int> ?? fields;
+            return ProxyUtil.GetUnproxiedInstance(fields) as Fields ?? fields;
         }
     }
 }
