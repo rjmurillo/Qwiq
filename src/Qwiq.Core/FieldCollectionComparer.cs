@@ -45,7 +45,7 @@ namespace Qwiq
             var hash = obj.Count;
             for (var i = 0; i < obj.Count; i++)
             {
-                hash ^= obj is FieldCollection live ? live.Definitions[i].Id : obj[i].Id;
+                hash ^= GetField(obj, i).Id;
             }
 
             return hash;

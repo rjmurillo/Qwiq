@@ -421,6 +421,31 @@ namespace Qwiq.Collections
             new HashSet<FieldSnapshot> { second, first }.Count.ShouldBe(1);
         }
 
+        [TestMethod]
+        public void Then_a_field_with_a_custom_id_hashes_the_same_in_a_snapshot()
+        {
+            _fieldCollection1.SetField(new CustomIdField(_fieldCollection1[0].FieldDefinition));
+            var fields = new List<IField>();
+            for (var i = 0; i < _fieldCollection1.Count; i++)
+            {
+                fields.Add(_fieldCollection1[i]);
+            }
+
+            var snapshot = new FieldSnapshot(fields);
+            object.Equals(_fieldCollection1, snapshot).ShouldBeTrue();
+            snapshot.GetHashCode().ShouldBe(_fieldCollection1.GetHashCode());
+            new HashSet<object> { snapshot }.Contains(_fieldCollection1).ShouldBeTrue();
+        }
+
+        private sealed class CustomIdField : MockField
+        {
+            public CustomIdField(IFieldDefinition definition) : base(definition)
+            {
+            }
+
+            public override int Id => int.MaxValue;
+        }
+
         private sealed class FieldSnapshot : ReadOnlyObjectWithIdCollection<IField, int>
         {
             public FieldSnapshot(List<IField> fields, int offset = 0)
