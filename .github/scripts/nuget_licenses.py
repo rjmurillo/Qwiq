@@ -3,17 +3,18 @@
 import csv
 import hashlib
 import json
+import os
 import re
-import shutil
-import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
-from zipfile import ZipFile
+
+from nuget_restore import MOCKS, is_test_project, read_expression, restored_archives
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / ".github/nuget-licenses.csv"
 STANDARD = {"MIT", "Apache-2.0", "BSD-3-Clause", "0BSD"}
+MOCKS_SNAPSHOT = "test/Qwiq.Package.Tests/PackageTests.Baseline_Qwiq.Mocks#manifest.verified.nuspec"
 
 
 def read_policy(path):
@@ -26,6 +27,8 @@ def read_policy(path):
                 not re.fullmatch(r"[A-Za-z0-9_.-]+", name)
                 or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2,3}", version)
                 or not re.fullmatch(r"[a-f0-9]{64}", row["sha256"])
+                or row["scope"] not in {"standard", "test", "library"}
+                or (row["scope"] == "standard") != (row["terms"] in STANDARD)
                 or key in policy
             ):
                 raise ValueError(f"Invalid or duplicate policy entry for {name} {version}")
@@ -47,59 +50,19 @@ def check_archive(path, name, version, policy):
     return False
 
 
-def read_expression(path):
-    # Use the runner's existing .NET XML reader with DTD processing disabled.
-    with ZipFile(path) as archive:
-        (manifest,) = [p for p in archive.infolist() if p.filename.lower().endswith(".nuspec")]
-        if manifest.file_size > 1024 * 1024:
-            raise ValueError("Oversized NuGet manifest")
-        data = archive.read(manifest)
-    reader = Path(__file__).with_name("Read-NuGetLicense.ps1")
-    pwsh = shutil.which("pwsh")
-    if not pwsh:
-        raise RuntimeError("PowerShell is required for NuGet license verification")
-    result = subprocess.run(
-        [pwsh, "-NoProfile", "-NonInteractive", "-File", reader],
-        input=data,
-        capture_output=True,
-        timeout=15,
-        check=False,
-    )
-    if result.returncode:
-        raise ValueError("Invalid NuGet manifest")
-    return result.stdout.decode().strip()
-
-
-def restored_archives(root, names):
-    for path in (root / "artifacts/obj").glob("*/project.assets.json"):
-        assets = json.loads(path.read_text(encoding="utf-8-sig"))
-        project = Path(assets["project"]["restore"]["projectPath"]).relative_to(root).as_posix()
-        for package, metadata in assets["libraries"].items():
-            name, version = package.lower().split("/")
-            if metadata["type"] != "package" or name not in names:
-                continue
-            relative = Path(metadata["path"]) / f"{name}.{version}.nupkg"
-            yield project, name, version, find_archive(assets["packageFolders"], relative)
-
-
-def find_archive(folders, relative):
-    for folder in folders:
-        path = Path(folder) / relative
-        if path.is_file():
-            return path
-    raise ValueError(f"Missing archive for {relative}")
-
-
-def verify_restore(root, policy):
+def verify_restore(root, policy, directory):
     names = {name for name, _ in policy}
     checked = {}
     projects = defaultdict(set)
     standard = defaultdict(set)
-    for project, name, version, archive in restored_archives(root, names):
-        if archive not in checked:
-            checked[archive] = check_archive(archive, name, version, policy)
-        evidence = projects if checked[archive] else standard
-        evidence[(name, version)].add(project)
+    for project, name, version, archive in restored_archives(root, names, directory):
+        key = (name, version)
+        if key not in checked:
+            checked[key] = check_archive(archive, name, version, policy)
+        if checked[key] and policy[key]["scope"] == "test" and not is_test_project(root, project):
+            raise ValueError(f"Test-only dependency {name} {version} in {project}")
+        evidence = projects if checked[key] else standard
+        evidence[key].add(project)
     if not checked:
         raise ValueError("No reviewed packages found in the restored solution")
     return projects, standard
@@ -113,23 +76,27 @@ def matches_project(evidence, name, version, manifest):
     )
 
 
-def has_evidence(change, projects, standard):
+def has_evidence(change, policy, projects, standard):
     name, version, manifest = change["name"].lower(), change["version"], change["manifest"]
-    if (name, version) in projects or change["license"] in STANDARD:
+    if manifest == MOCKS_SNAPSHOT and version != ">= 0":
+        manifest = MOCKS
+    if matches_project(projects, name, version, manifest):
         return True
-    if version == ">= 0" and matches_project(projects, name, version, manifest):
+    if (name, version) in policy:
+        return False
+    if change["license"] in STANDARD:
         return True
     return change["license"] is None and matches_project(standard, name, version, manifest)
 
 
-def verify_changes(changes, projects, standard):
+def verify_changes(changes, policy, projects, standard):
     if not isinstance(changes, list):
         raise ValueError("Expected dependency-review-action's dependency-changes array")
-    active = {name for name, _ in projects}
+    active = {name for name, _ in policy}
     for change in changes:
         if change["change_type"] == "removed" or change["ecosystem"].lower() != "nuget":
             continue
-        if change["name"].lower() in active and not has_evidence(change, projects, standard):
+        if change["name"].lower() in active and not has_evidence(change, policy, projects, standard):
             raise ValueError(
                 f"Unreviewed dependency {change['name']} {change['version']} in {change['manifest']}"
             )
@@ -137,12 +104,7 @@ def verify_changes(changes, projects, standard):
 
 if __name__ == "__main__":
     policy = read_policy(POLICY)
-    projects, standard = verify_restore(ROOT, policy)
-    if sys.argv[1] == "--packages":
-        packages = {policy[key]["package"] for key in projects}
-        # Existing SOAP exception from PR #158 is separate from issue #273.
-        packages.add("Microsoft.TeamFoundationServer.ExtendedClient")
-        print("packages=" + ",".join("pkg:nuget/" + name for name in sorted(packages)))
-    else:
-        verify_changes(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig")), projects, standard)
-        print(f"Verified {len(projects)} exact package versions against the restored solution.")
+    projects, standard = verify_restore(ROOT, policy, Path(os.environ["NUGET_EVIDENCE"]))
+    changes = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))
+    verify_changes(changes, policy, projects, standard)
+    print(f"Verified {len(projects)} exact package versions against the restored solution.")

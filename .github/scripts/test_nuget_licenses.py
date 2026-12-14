@@ -1,10 +1,20 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from nuget_licenses import POLICY, check_archive, read_policy, verify_changes, verify_restore
+from nuget_licenses import (
+    MOCKS,
+    MOCKS_SNAPSHOT,
+    POLICY,
+    ROOT,
+    check_archive,
+    read_policy,
+    verify_changes,
+    verify_restore,
+)
 
 
 class LicensePolicyTests(unittest.TestCase):
@@ -13,7 +23,9 @@ class LicensePolicyTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self._archive = Path(directory.name) / "sample.nupkg"
         self._archive.write_bytes(b"reviewed")
-        self._policy = {("sample", "1.0.0"): {"sha256": hashlib.sha256(b"reviewed").hexdigest()}}
+        self._policy = {
+            ("sample", "1.0.0"): {"sha256": hashlib.sha256(b"reviewed").hexdigest(), "scope": "test"}
+        }
         self._projects = {("sample", "1.0.0"): {"src/Example.csproj"}}
         self._change = dict(
             change_type="added",
@@ -29,7 +41,65 @@ class LicensePolicyTests(unittest.TestCase):
         exceptions = [row for row in policy.values() if row["terms"] not in {"MIT", "Apache-2.0"}]
         self.assertEqual(len(exceptions), 33)
         self.assertEqual(len(policy), 46)
+        self.assertEqual(sum(row["scope"] == "test" for row in exceptions), 21)
+        self.assertEqual(sum(row["scope"] == "library" for row in exceptions), 12)
+        self.assertEqual(policy["shouldly", "4.2.1"]["scope"], "test")
         self.assertNotIn(("microsoft.extensions.dependencyinjection.abstractions", "1.1.0"), policy)
+
+    def test_test_only_archive_cannot_ship(self):
+        root = self._archive.parent
+        folder = root / "packages/sample/1.0.0"
+        folder.mkdir(parents=True)
+        self._archive.rename(folder / "sample.1.0.0.nupkg")
+        output = root / "artifacts/obj/Example"
+        output.mkdir(parents=True)
+        for project, packable in (("test", "false"), ("src", "false"), ("test", "true")):
+            with self.subTest(project=project, packable=packable):
+                manifest = f"{project}/Example.csproj"
+                (root / project).mkdir(exist_ok=True)
+                (root / manifest).write_text(
+                    f"<Project><PropertyGroup><IsPackable>{packable}</IsPackable></PropertyGroup></Project>"
+                )
+                (root / "Qwiq.sln").write_text(f'Project("type") = "Example", "{manifest}", "id"')
+                assets = {
+                    "project": {"restore": {"projectPath": "/src/" + manifest}},
+                    "libraries": {"Sample/1.0.0": {"type": "package"}},
+                }
+                (output / "project.assets.json").write_text(json.dumps(assets))
+                if project == "test" and packable == "false":
+                    projects, _ = verify_restore(root, self._policy, root)
+                    self.assertEqual(projects["sample", "1.0.0"], {manifest})
+                else:
+                    with self.assertRaisesRegex(ValueError, "Test-only"):
+                        verify_restore(root, self._policy, root)
+
+    def test_exact_and_central_exceptions_need_the_right_manifest(self):
+        tests = {("sample", "1.0.0"): {"test/Example.csproj"}}
+        for version in ("1.0.0", ">= 0"):
+            change = dict(self._change, version=version)
+            verify_changes([dict(change, manifest="test/Example.csproj")], self._policy, tests, {})
+            for manifest in ("src/Example.csproj", MOCKS, MOCKS_SNAPSHOT):
+                with (
+                    self.subTest(version=version, manifest=manifest),
+                    self.assertRaisesRegex(ValueError, "Unreviewed"),
+                ):
+                    verify_changes([dict(change, manifest=manifest)], self._policy, tests, {})
+
+    def test_mocks_snapshot_needs_shipping_evidence(self):
+        shipping = {("sample", "1.0.0"): {MOCKS}}
+        snapshot = dict(self._change, manifest=MOCKS_SNAPSHOT)
+        self._policy["sample", "1.0.0"]["scope"] = "library"
+        verify_changes([snapshot], self._policy, shipping, {})
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            verify_changes([snapshot], self._policy, {}, {})
+
+    def test_rejects_links_outside_restore(self):
+        root = self._archive.parent
+        target = root / "artifacts/obj/Qwiq.Core.UnitTests"
+        target.mkdir(parents=True)
+        (target / "project.assets.json").symlink_to(self._archive)
+        with self.assertRaisesRegex(ValueError, "unsafe"):
+            verify_restore(ROOT, self._policy, root)
 
     def test_exact_version_and_hash(self):
         self.assertTrue(check_archive(self._archive, "sample", "1.0.0", self._policy))
@@ -70,29 +140,30 @@ class LicensePolicyTests(unittest.TestCase):
         update = dict(self._change, version="1.0.1")
         verify_changes(
             [self._change, dict(update, license="MIT"), dict(update, change_type="removed")],
+            self._policy,
             self._projects,
             {},
         )
         with self.assertRaisesRegex(ValueError, "Unreviewed"):
-            verify_changes([self._change, update], self._projects, {})
+            verify_changes([self._change, update], self._policy, self._projects, {})
 
     def test_central_versions_are_project_specific(self):
         central = dict(self._change, version=">= 0")
-        verify_changes([central], self._projects, {})
+        verify_changes([central], self._policy, self._projects, {})
         for invalid in (dict(central, manifest="other.csproj"), dict(central, version=">= 1.0.0")):
             with self.assertRaisesRegex(ValueError, "Unreviewed"):
-                verify_changes([invalid], self._projects, {})
+                verify_changes([invalid], self._policy, self._projects, {})
 
     def test_standard_version_needs_matching_evidence_when_github_has_no_license(self):
         standard = {("sample", "2.0.0"): {"test/Example.csproj"}}
         change = dict(self._change, version="2.0.0", license=None, manifest="test/Example.csproj")
-        verify_changes([change, dict(change, version=">= 0")], self._projects, standard)
+        verify_changes([change, dict(change, version=">= 0")], self._policy, self._projects, standard)
         for invalid in (dict(change, manifest="other.csproj"), dict(change, license="GPL-3.0")):
             with self.assertRaisesRegex(ValueError, "Unreviewed"):
-                verify_changes([invalid], self._projects, standard)
+                verify_changes([invalid], self._policy, self._projects, standard)
 
     def test_missing_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
-            verify_restore(self._archive.parent, self._policy)
+            verify_restore(ROOT, self._policy, self._archive.parent)
         with self.assertRaises(ValueError):
-            verify_changes(None, self._projects, {})
+            verify_changes(None, self._policy, self._projects, {})
