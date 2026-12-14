@@ -4,9 +4,8 @@
     Counts CS8xxx nullable reference type warnings across all source projects.
 
 .DESCRIPTION
-    This script builds each source project with CS8xxx warnings temporarily enabled
-    and counts the warnings by type. Useful for baseline measurement and tracking
-    progress during nullable reference type migration.
+    Restore the solution first. This script rebuilds each source project
+    and groups CS8xxx warnings by diagnostic code.
 
 .PARAMETER ReportPath
     Optional path to save the report. Defaults to .agents/CS8xxx-baseline.md
