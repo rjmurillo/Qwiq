@@ -23,8 +23,24 @@ jobs:
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-dotnet
+
+      - name: Test NuGet license policy
+        run: python3 -B -m unittest discover -s .github/scripts -p test_nuget_licenses.py
+
+      - name: Verify restored NuGet licenses
+        id: licenses
+        shell: pwsh
+        run: |
+          dotnet restore Qwiq.sln
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python3 .github/scripts/nuget_licenses.py --packages >> $env:GITHUB_OUTPUT
 
       - name: "Dependency Review"
+        id: review
         uses: actions/dependency-review-action@3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261 # v4
         with:
           # Block PRs that introduce vulnerabilities at moderate severity or higher
@@ -35,16 +51,20 @@ jobs:
 
           # Allow only permissive licenses compatible with MIT
           # This implicitly denies copyleft licenses (GPL, AGPL, LGPL) that would restrict library consumers
-          # See docs/CONTRIBUTING.md for license policy rationale
+          # See CONTRIBUTING.md for license policy rationale
           allow-licenses: MIT, Apache-2.0, BSD-3-Clause, 0BSD
 
-          # Per-package license exemptions. ExtendedClient ships under Microsoft's .NET Library
-          # license (LicenseRef-scancode-ms-net-library-2018-11) and is already referenced by the
-          # shipping SOAP projects; PR #158 added the same reference to the identity test project.
-          allow-dependencies-licenses: pkg:nuget/Microsoft.TeamFoundationServer.ExtendedClient
+          # The action matches names only. Verify the versions in its actual result below.
+          allow-dependencies-licenses: ${{ steps.licenses.outputs.packages }}
 
           # Always comment on PRs with dependency summary
           comment-summary-in-pr: always
 
           # Fail the check (don't just warn) on policy violations
           warn-only: false
+
+      # Pass the runner's temporary file as JSON data. No shell evaluates the
+      # dependency names. A full graph can exceed the Linux environment limit.
+      - name: Validate exact versions in the dependency review
+        shell: python3 .github/scripts/nuget_licenses.py {0}
+        run: ${{ steps.review.outputs.dependency-changes }}
