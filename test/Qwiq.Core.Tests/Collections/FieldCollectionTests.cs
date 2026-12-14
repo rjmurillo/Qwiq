@@ -326,6 +326,31 @@ namespace Qwiq.Collections
         {
             _fieldCollection1.Equals(_fieldCollection1).ShouldBeTrue();
         }
+
+        [TestMethod]
+        public void Then_object_and_typed_equality_agree_for_shared_fields()
+        {
+            for (var i = 0; i < _fieldCollection1.Count; i++)
+            {
+                _fieldCollection2.SetField(_fieldCollection1[i]);
+            }
+
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeTrue();
+            object.Equals(_fieldCollection1, _fieldCollection2).ShouldBeTrue();
+            object.Equals(_fieldCollection2, _fieldCollection1).ShouldBeTrue();
+            _fieldCollection1.GetHashCode().ShouldBe(_fieldCollection2.GetHashCode());
+        }
+
+        [TestMethod]
+        public void Then_a_field_lookup_does_not_change_equality_or_hashing()
+        {
+            var hash = _fieldCollection1.GetHashCode();
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
+            _ = _fieldCollection1["Title"];
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
+            _fieldCollection2.Equals(_fieldCollection1).ShouldBeFalse();
+            _fieldCollection1.GetHashCode().ShouldBe(hash);
+        }
     }
 
     [TestClass]
