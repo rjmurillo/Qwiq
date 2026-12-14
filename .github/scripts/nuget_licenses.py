@@ -9,12 +9,18 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from nuget_restore import MOCKS, is_test_project, read_expression, restored_archives
+from nuget_restore import MOCKS, is_test_project, read_expression, restored_archives, solution_projects
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / ".github/nuget-licenses.csv"
 STANDARD = {"MIT", "Apache-2.0", "BSD-3-Clause", "0BSD"}
-MOCKS_SNAPSHOT = "test/Qwiq.Package.Tests/PackageTests.Baseline_Qwiq.Mocks#manifest.verified.nuspec"
+# GitHub may report the package baseline instead of the project that produced it.
+# Qwiq's shipping package IDs match the project filenames, including both clients.
+SNAPSHOT_PROJECTS = {
+    f"test/Qwiq.Package.Tests/PackageTests.Baseline_{Path(project).stem}#manifest.verified.nuspec": project
+    for project in solution_projects(ROOT)
+    if project.startswith("src/") or project == MOCKS
+}
 
 
 def read_policy(path):
@@ -80,8 +86,8 @@ def matches_project(evidence, name, version, manifest):
 
 def has_evidence(change, policy, projects, standard):
     name, version, manifest = change["name"].lower(), change["version"], change["manifest"]
-    if manifest == MOCKS_SNAPSHOT and version != ">= 0":
-        manifest = MOCKS
+    if version != ">= 0":
+        manifest = SNAPSHOT_PROJECTS.get(manifest, manifest)
     if matches_project(projects, name, version, manifest):
         return True
     if (name, version) in policy:

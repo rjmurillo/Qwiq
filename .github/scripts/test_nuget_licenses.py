@@ -7,7 +7,6 @@ from zipfile import ZipFile
 
 from nuget_licenses import (
     MOCKS,
-    MOCKS_SNAPSHOT,
     POLICY,
     ROOT,
     check_archive,
@@ -15,6 +14,9 @@ from nuget_licenses import (
     verify_changes,
     verify_restore,
 )
+
+
+MOCKS_SNAPSHOT = "test/Qwiq.Package.Tests/PackageTests.Baseline_Qwiq.Mocks#manifest.verified.nuspec"
 
 
 class LicensePolicyTests(unittest.TestCase):
@@ -85,13 +87,27 @@ class LicensePolicyTests(unittest.TestCase):
                 ):
                     verify_changes([dict(change, manifest=manifest)], self._policy, tests, {})
 
-    def test_mocks_snapshot_needs_shipping_evidence(self):
-        shipping = {("sample", "1.0.0"): {MOCKS}}
-        snapshot = dict(self._change, manifest=MOCKS_SNAPSHOT)
+    def test_package_snapshots_require_their_own_shipping_project_and_exact_version(self):
         self._policy["sample", "1.0.0"]["scope"] = "library"
-        verify_changes([snapshot], self._policy, shipping, {})
-        with self.assertRaisesRegex(ValueError, "Unreviewed"):
-            verify_changes([snapshot], self._policy, {}, {})
+        for package, project in (
+            ("Qwiq.Identity", "src/Qwiq.Identity/Qwiq.Identity.csproj"),
+            ("Qwiq.Mapper.Identity", "src/Qwiq.Mapper.Identity/Qwiq.Mapper.Identity.csproj"),
+            ("Qwiq.Client.Rest", "src/Qwiq.Core.Rest/Qwiq.Client.Rest.csproj"),
+            ("Qwiq.Mocks", MOCKS),
+        ):
+            with self.subTest(package=package):
+                manifest = f"test/Qwiq.Package.Tests/PackageTests.Baseline_{package}#manifest.verified.nuspec"
+                snapshot = dict(self._change, manifest=manifest)
+                shipping = {("sample", "1.0.0"): {project}}
+                verify_changes([snapshot], self._policy, shipping, {})
+                for invalid in (
+                    dict(snapshot, version=">= 0"),
+                    dict(snapshot, version="1.0.1"),
+                    dict(snapshot, manifest=manifest.replace(package + "#", "Qwiq.Core#")),
+                    dict(snapshot, manifest=manifest.replace("test/", "elsewhere/")),
+                ):
+                    with self.assertRaisesRegex(ValueError, "Unreviewed"):
+                        verify_changes([invalid], self._policy, shipping, {})
 
     def test_rejects_links_outside_restore(self):
         root = self._archive.parent
