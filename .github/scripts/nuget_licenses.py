@@ -53,6 +53,7 @@ def verify_restore(root, policy):
     names = {name for name, _ in policy}
     checked = {}
     projects = defaultdict(set)
+    standard = defaultdict(set)
     for path in (root / "artifacts/obj").glob("*/project.assets.json"):
         assets = json.loads(path.read_text(encoding="utf-8-sig"))
         project = Path(assets["project"]["restore"]["projectPath"]).relative_to(root).as_posix()
@@ -67,14 +68,14 @@ def verify_restore(root, policy):
                 raise ValueError(f"Missing archive for {package}")
             if archive not in checked:
                 checked[archive] = check_archive(archive, name, version, policy)
-            if checked[archive]:
-                projects[(name, version)].add(project)
+            evidence = projects if checked[archive] else standard
+            evidence[(name, version)].add(project)
     if not checked:
         raise ValueError("No reviewed packages found in the restored solution")
-    return projects
+    return projects, standard
 
 
-def verify_changes(changes, projects):
+def verify_changes(changes, projects, standard):
     if not isinstance(changes, list):
         raise ValueError("Expected dependency-review-action's dependency-changes array")
     active = {name for name, _ in projects}
@@ -92,17 +93,23 @@ def verify_changes(changes, projects):
         # Resolve only against the same restored project, never a different manifest.
         if version == ">= 0" and any(n == name and manifest in paths for (n, _), paths in projects.items()):
             continue
+        # A second version may have its own standard license even when GitHub
+        # has no license data. Only trust that evidence for the project restored.
+        if change["license"] is None and any(
+            name == n and version in (v, ">= 0") and manifest in paths for (n, v), paths in standard.items()
+        ):
+            continue
         raise ValueError(f"Unreviewed dependency {name} {version} in {manifest}")
 
 
 if __name__ == "__main__":
     policy = read_policy(POLICY)
-    projects = verify_restore(ROOT, policy)
+    projects, standard = verify_restore(ROOT, policy)
     if sys.argv[1] == "--packages":
         packages = {policy[key]["package"] for key in projects}
         # Existing SOAP exception from PR #158 is separate from issue #273.
         packages.add("Microsoft.TeamFoundationServer.ExtendedClient")
         print("packages=" + ",".join("pkg:nuget/" + name for name in sorted(packages)))
     else:
-        verify_changes(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig")), projects)
+        verify_changes(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig")), projects, standard)
         print(f"Verified {len(projects)} exact package versions against the restored solution.")
