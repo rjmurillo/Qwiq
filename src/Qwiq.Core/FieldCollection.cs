@@ -29,6 +29,16 @@ namespace Qwiq
 
         public int Count => _definitions.Count;
 
+        // Equality must not populate the cache exposed by GetEnumerator.
+        internal IFieldDefinitionCollection Definitions => _definitions;
+
+        internal IField GetFieldForComparison(IFieldDefinition definition)
+        {
+            return _cache.TryGetValue(definition.Id, out var field)
+                ? field
+                : _fieldFactory(_revision, definition);
+        }
+
         public IField this[string name]
         {
             get

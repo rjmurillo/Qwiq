@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 using Qwiq.Exceptions;
 using Qwiq.Mocks;
 using Qwiq.Tests.Common;
@@ -368,6 +369,50 @@ namespace Qwiq.Collections
             fields.Equals(proxy).ShouldBeTrue();
             proxy.Equals(fields).ShouldBeTrue();
             proxy.GetHashCode().ShouldBe(fields.GetHashCode());
+        }
+
+        [TestMethod]
+        public void Then_targetless_proxies_with_different_counts_are_not_equal()
+        {
+            var empty = new Mock<IFieldCollection>(MockBehavior.Loose);
+            var single = new Mock<IFieldCollection>(MockBehavior.Loose);
+            single.SetupGet(collection => collection.Count).Returns(1);
+            Comparer.FieldCollection.Equals(empty.Object, single.Object).ShouldBeFalse();
+        }
+
+        [TestMethod]
+        public void Then_read_only_and_live_collections_with_the_same_fields_share_a_hash()
+        {
+            var fields = new List<IField>();
+            for (var i = _fieldCollection1.Count - 1; i >= 0; i--)
+            {
+                fields.Add(_fieldCollection1[i]);
+            }
+
+            var snapshot = new FieldSnapshot(fields);
+            object.Equals(snapshot, _fieldCollection1).ShouldBeTrue();
+            object.Equals(_fieldCollection1, snapshot).ShouldBeTrue();
+            snapshot.GetHashCode().ShouldBe(_fieldCollection1.GetHashCode());
+        }
+
+        [TestMethod]
+        public void Then_hashing_and_comparing_preserve_the_cached_fields()
+        {
+            _ = _fieldCollection1["Title"];
+            using var iterator = _fieldCollection1.GetEnumerator();
+            iterator.MoveNext().ShouldBeTrue();
+            _ = _fieldCollection1.GetHashCode();
+            _ = _fieldCollection1.Equals(_fieldCollection2);
+            iterator.MoveNext().ShouldBeFalse();
+            using var other = _fieldCollection2.GetEnumerator();
+            other.MoveNext().ShouldBeFalse();
+        }
+
+        private sealed class FieldSnapshot : ReadOnlyObjectWithIdCollection<IField, int>
+        {
+            public FieldSnapshot(List<IField> fields) : base(fields)
+            {
+            }
         }
 
         // The SOAP adapter creates a fresh wrapper on each indexed lookup.
