@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Qwiq.Exceptions;
 using Qwiq.Mocks;
 using Qwiq.Tests.Common;
 using Shouldly;
@@ -344,12 +345,40 @@ namespace Qwiq.Collections
         [TestMethod]
         public void Then_a_field_lookup_does_not_change_equality_or_hashing()
         {
-            var hash = _fieldCollection1.GetHashCode();
-            _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
             _ = _fieldCollection1["Title"];
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
+            var hash = _fieldCollection1.GetHashCode();
+            _ = _fieldCollection1["Id"];
             _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
             _fieldCollection2.Equals(_fieldCollection1).ShouldBeFalse();
             _fieldCollection1.GetHashCode().ShouldBe(hash);
+        }
+
+        [TestMethod]
+        public void Then_a_proxied_collection_equals_itself_even_with_fresh_field_wrappers()
+        {
+            var wit = new MockWorkItemType("Bug");
+            var item = new MockWorkItem(wit, new Dictionary<string, object?> { { "Title", "Test" } });
+            var fields = new FreshFieldCollection(item, wit.FieldDefinitions);
+            var proxy = ExceptionHandlingDynamicProxyFactory.Create<IFieldCollection>(fields);
+
+            proxy.Count.ShouldBeGreaterThan(0);
+            proxy.Equals(proxy).ShouldBeTrue();
+            proxy.Equals((object)proxy).ShouldBeTrue();
+            fields.Equals(proxy).ShouldBeTrue();
+            proxy.Equals(fields).ShouldBeTrue();
+            proxy.GetHashCode().ShouldBe(fields.GetHashCode());
+        }
+
+        // The SOAP adapter creates a fresh wrapper on each indexed lookup.
+        private sealed class FreshFieldCollection : MockFieldCollection
+        {
+            public FreshFieldCollection(WorkItemCore item, IFieldDefinitionCollection definitions)
+                : base(item, definitions)
+            {
+            }
+
+            public override IField GetById(int id) => new MockField(base.GetById(id).FieldDefinition);
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Castle.DynamicProxy;
 
 namespace Qwiq
 {
@@ -7,7 +8,11 @@ namespace Qwiq
         public bool Equals(IReadOnlyObjectWithIdCollection<IField, int>? x, IReadOnlyObjectWithIdCollection<IField, int>? y)
         {
             if (ReferenceEquals(x, y)) return true;
-            if (x == null || y == null || x.Count != y.Count) return false;
+            if (x == null || y == null) return false;
+
+            // A SOAP call can compare the target with its own interface proxy.
+            if (ReferenceEquals(ProxyUtil.GetUnproxiedInstance(x), ProxyUtil.GetUnproxiedInstance(y))) return true;
+            if (x.Count != y.Count) return false;
 
             // Enumeration exposes only cached fields. Indexing covers all definitions.
             for (var i = 0; i < x.Count; i++)
