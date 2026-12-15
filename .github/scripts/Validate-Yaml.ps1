@@ -1,15 +1,12 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-YAML Syntax Validation and Linting (For CI/CD Only - NOT for agents)
+YAML Syntax Validation and Linting
 
 .DESCRIPTION
 This script validates YAML syntax and checks for common issues.
 Uses dotnet pprettier (formatting) and yamllint (linting).
 Cross-platform compatible (Windows, Linux, macOS).
-
-AGENTS: DO NOT USE THIS SCRIPT. The pre-commit hook validates YAML automatically.
-Running this manually wastes tokens in an OODA loop.
 
 .PARAMETER FilePath
 Path to the YAML file to validate
