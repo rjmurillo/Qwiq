@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -13,18 +14,18 @@ namespace Qwiq.Client.Rest
         private const string Header = "X-VSS-ForceMsaPassThrough";
 
         [DataTestMethod]
-        [DataRow("https://dev.azure.com/example/_apis/wit/workitems", null, "true")]
-        [DataRow("https://example.visualstudio.com/_apis/wit/workitems", null, "true")]
-        [DataRow("https://dev.azure.com/example/", "false", "false")]
-        [DataRow("https://server.example.org/tfs/DefaultCollection", null, null)]
-        [DataRow("https://otherdev.azure.com/example/", null, null)]
-        [DataRow("https://example.visualstudio.com.example.org/", null, null)]
-        [DataRow("http://dev.azure.com/example/", null, null)]
-        public async Task Sends_account_header_only_to_hosted_services(string url, string? existing, string? expected)
+        [DataRow("https", "dev.azure.com", null, "true")]
+        [DataRow("https", "example.visualstudio.com", null, "true")]
+        [DataRow("https", "dev.azure.com", "false", "false")]
+        [DataRow("https", "server.example.org", null, null)]
+        [DataRow("https", "otherdev.azure.com", null, null)]
+        [DataRow("https", "example.visualstudio.com.example.org", null, null)]
+        [DataRow("http", "dev.azure.com", null, null)]
+        public async Task Sends_account_header_only_to_hosted_services_Async(string scheme, string host, string? existing, string? expected)
         {
             using var handler = new TfsConnectionFactory.MicrosoftAccountHandler { InnerHandler = new ResponseHandler() };
             using var client = new HttpClient(handler);
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            using var request = new HttpRequestMessage(HttpMethod.Get, new UriBuilder(scheme, host).Uri);
             if (existing != null)
             {
                 request.Headers.Add(Header, existing);

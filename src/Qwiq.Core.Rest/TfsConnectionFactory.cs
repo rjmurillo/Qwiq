@@ -36,16 +36,19 @@ namespace Qwiq.Client.Rest
 
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
-                var uri = request.RequestUri;
-                if (uri != null && uri.Scheme == Uri.UriSchemeHttps &&
-                    (uri.Host.Equals("dev.azure.com", StringComparison.OrdinalIgnoreCase) ||
-                     uri.Host.EndsWith(".visualstudio.com", StringComparison.OrdinalIgnoreCase)) &&
-                    !request.Headers.Contains(Header))
+                if (IsHostedService(request.RequestUri) && !request.Headers.Contains(Header))
                 {
                     request.Headers.Add(Header, "true");
                 }
 
                 return base.SendAsync(request, cancellationToken);
+            }
+
+            private static bool IsHostedService(Uri? uri)
+            {
+                return uri != null && uri.Scheme == Uri.UriSchemeHttps &&
+                    (uri.Host.Equals("dev.azure.com", StringComparison.OrdinalIgnoreCase) ||
+                     uri.Host.EndsWith(".visualstudio.com", StringComparison.OrdinalIgnoreCase));
             }
         }
 
