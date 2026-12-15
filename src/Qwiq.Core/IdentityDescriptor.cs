@@ -57,7 +57,13 @@ namespace Qwiq
         /// </example>
         public IdentityDescriptor(string identityType, string identifier)
         {
-            IdentityType = identityType;
+            if (string.IsNullOrEmpty(identityType)) throw new ArgumentNullException(nameof(identityType));
+            if (identityType.Length > IdentityConstants.MaxTypeLength) throw new ArgumentOutOfRangeException(nameof(identityType));
+
+            // SOAP sends the original name for types the legacy SDK did not know.
+            var known = TypeIds.TryGetValue(identityType, out var id);
+            IdentityTypeId = known ? id : byte.MaxValue;
+            IdentityType = known ? TypeNames[id] : identityType;
             Identifier = identifier;
         }
 
@@ -72,36 +78,29 @@ namespace Qwiq
             }
         }
 
-        public string IdentityType
-        {
-            get => TypeNames[IdentityTypeId];
-            private set
-            {
-                if (string.IsNullOrEmpty(value)) throw new ArgumentNullException(nameof(value));
-                if (value.Length > IdentityConstants.MaxTypeLength) throw new ArgumentOutOfRangeException(nameof(value));
-                IdentityTypeId = TypeIds.TryGetValue(value, out var id) ? id : byte.MaxValue;
-            }
-        }
+        public string IdentityType { get; }
 
-        protected internal byte IdentityTypeId { get; private set; }
+        protected internal byte IdentityTypeId { get; }
 
         public int CompareTo(IdentityDescriptor? other)
         {
-            if (this == other) return 0;
-            if (this == null && other != null) return -1;
-            if (this != null && other == null) return 1;
+            if (other == null) return 1;
 
-            var num = 0;
-            if (IdentityTypeId > other!.IdentityTypeId) num = 1;
-            else if (IdentityTypeId < other!.IdentityTypeId) num = -1;
+            var order = IdentityTypeId.CompareTo(other.IdentityTypeId);
+            if (order == 0 && IdentityTypeId == byte.MaxValue)
+            {
+                order = StringComparer.OrdinalIgnoreCase.Compare(IdentityType, other.IdentityType);
+            }
 
-            if (num == 0) num = StringComparer.OrdinalIgnoreCase.Compare(Identifier, other!.Identifier);
-            return num;
+            return order != 0 ? order : StringComparer.OrdinalIgnoreCase.Compare(Identifier, other.Identifier);
         }
 
         public override int GetHashCode()
         {
-            return IdentityTypeId ^ StringComparer.OrdinalIgnoreCase.GetHashCode(Identifier);
+            var typeHash = IdentityTypeId == byte.MaxValue
+                ? StringComparer.OrdinalIgnoreCase.GetHashCode(IdentityType)
+                : IdentityTypeId;
+            return typeHash ^ StringComparer.OrdinalIgnoreCase.GetHashCode(Identifier);
         }
 
         /// <inheritdoc />
