@@ -57,8 +57,15 @@ namespace Qwiq
         /// </example>
         public IdentityDescriptor(string identityType, string identifier)
         {
-            if (string.IsNullOrEmpty(identityType)) throw new ArgumentNullException(nameof(identityType));
-            if (identityType.Length > IdentityConstants.MaxTypeLength) throw new ArgumentOutOfRangeException(nameof(identityType));
+            if (string.IsNullOrEmpty(identityType))
+            {
+                throw new ArgumentNullException(nameof(identityType));
+            }
+
+            if (identityType.Length > IdentityConstants.MaxTypeLength)
+            {
+                throw new ArgumentOutOfRangeException(nameof(identityType));
+            }
 
             // SOAP sends the original name for types the legacy SDK did not know.
             var known = TypeIds.TryGetValue(identityType, out var id);
@@ -84,7 +91,10 @@ namespace Qwiq
 
         public int CompareTo(IdentityDescriptor? other)
         {
-            if (other == null) return 1;
+            if (other == null)
+            {
+                return 1;
+            }
 
             var order = IdentityTypeId.CompareTo(other.IdentityTypeId);
             if (order == 0 && IdentityTypeId == byte.MaxValue)
