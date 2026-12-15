@@ -3,12 +3,12 @@ name: Build
 on:
   pull_request:
   push:
-    branches: [develop]
+    branches: [develop, "staging/**"]
 
 permissions:
   contents: read
 
-# GitVersionTask 4 uses a native library that fails on Mono. CI builds no release packages.
+# Skip release stamping on both runners. GitVersionTask 4 cannot load libgit2 on Mono.
 env:
   WriteVersionInfoToBuildLog: 'false'
   UpdateAssemblyInfo: 'false'
