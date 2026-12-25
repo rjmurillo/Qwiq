@@ -194,7 +194,7 @@ namespace Qwiq.WireMock
             return $$$"""
                 {"id":5,"rev":{{{rev}}},"fields":{"System.Id":5,"System.Rev":{{{rev}}},"System.TeamProject":"WIT","System.WorkItemType":"Bug","System.AreaId":{{{areaId}}},"System.AreaPath":"{{{areaPath}}}",
                 "System.IterationPath":"WIT","System.State":"{{{state}}}","System.Reason":"{{{reason}}}","System.Title":"{{{title}}}","System.CreatedDate":"2025-12-04T22:00:16.113Z",
-                "System.ChangedDate":"2025-12-05T01:50:27.873Z",{{{severityJson}}}"Microsoft.VSTS.Common.Priority":2,
+                "System.ChangedDate":"2025-12-05T01:5{{{rev}}}:27.873Z","System.PersonId":{{{100 + rev}}},{{{severityJson}}}"Microsoft.VSTS.Common.Priority":2,
                 "System.ChangedBy":{{{Person}}},"System.AuthorizedAs":{{{Person}}},"System.CreatedBy":{{{Person}}}
                 },
                 "relations":[{{{relations}}}],"url":"{{{baseUrl}}}/_apis/wit/workItems/5"}

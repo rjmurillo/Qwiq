@@ -63,6 +63,14 @@ namespace Qwiq.Client.Rest
             CoreFieldRefNames.WorkItemType
         };
 
+        /// <summary>Fields that the server can set for each revision, also when only a link changed.</summary>
+        private static readonly HashSet<string> RevisionFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            CoreFieldRefNames.ChangedBy,
+            CoreFieldRefNames.ChangedDate,
+            "System.PersonId"
+        };
+
         /// <summary>Fields that <see cref="Copy()"/> does not copy. The list matches the SOAP client.</summary>
         private static readonly HashSet<string> NotCloneableFields = new HashSet<string>(ComputedFields, StringComparer.OrdinalIgnoreCase)
         {
@@ -987,7 +995,7 @@ namespace Qwiq.Client.Rest
             return before.Fields.Keys.Union(after.Fields.Keys, StringComparer.OrdinalIgnoreCase)
                          .Any(name => !IsReadOnlyField(name)
                                       && !IsHistory(name)
-                                      && !string.Equals(name, CoreFieldRefNames.ChangedBy, StringComparison.OrdinalIgnoreCase)
+                                      && !RevisionFields.Contains(name)
                                       && !AreEqual(ReadValue(before, name), ReadValue(after, name)));
         }
 

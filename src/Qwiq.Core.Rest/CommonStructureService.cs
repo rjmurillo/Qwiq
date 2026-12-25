@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -26,7 +27,8 @@ namespace Qwiq.Client.Rest
         private const string StartDate = "startDate";
 
         private readonly Lazy<ProjectHttpClient> _projectClient;
-        private readonly Dictionary<Guid, Guid> _projectOfNode = new Dictionary<Guid, Guid>();
+        // One connection shares this service, so concurrent calls can read and write the map
+        private readonly ConcurrentDictionary<Guid, Guid> _projectOfNode = new ConcurrentDictionary<Guid, Guid>();
         private readonly Lazy<WorkItemTrackingHttpClient> _workItemClient;
 
         internal CommonStructureService(
