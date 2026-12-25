@@ -162,6 +162,41 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void The_node_name_and_the_levels_follow_the_area()
+        {
+            Item.AreaPath = @"WIT\Web";
+            Item[CoreFieldRefNames.NodeName].ShouldBe("Web");
+            Item["System.AreaLevel1"].ShouldBe("WIT");
+            Item["System.AreaLevel2"].ShouldBe("Web");
+            Item["System.AreaLevel3"].ShouldBe(string.Empty);
+
+            Item.Reset();
+            Item.AreaId = 13;
+            Item[CoreFieldRefNames.NodeName].ShouldBe("Web");
+            Stub.Changes.ShouldBeEmpty();
+        }
+
+        [TestMethod]
+        public void An_area_that_does_not_exist_does_not_change_the_area_ID()
+        {
+            Item.AreaPath = @"WIT\Nope";
+            Item.AreaPath.ShouldBe(@"WIT\Nope");
+            Item.AreaId.ShouldBe(12);
+        }
+
+        [TestMethod]
+        public void A_text_field_without_a_value_is_an_empty_text()
+        {
+            Item["Microsoft.VSTS.TCM.ReproSteps"].ShouldBe(string.Empty);
+            Item["Microsoft.VSTS.Common.ClosedDate"].ShouldBeNull();
+
+            Item["Microsoft.VSTS.Common.Severity"] = null;
+            Item["Microsoft.VSTS.Common.Severity"].ShouldBe(string.Empty);
+            Item["Microsoft.VSTS.Common.Priority"] = null;
+            Item["Microsoft.VSTS.Common.Priority"].ShouldBeNull();
+        }
+
+        [TestMethod]
         public void Required_fields_come_from_the_work_item_type()
         {
             Item.Fields[CoreFieldRefNames.Title].IsRequired.ShouldBeTrue();
@@ -252,7 +287,7 @@ namespace Qwiq.WireMock
             Item.State = "Resolved";
             Item.ApplyRules();
 
-            Item["Microsoft.VSTS.Common.Severity"].ShouldBeNull();
+            Item["Microsoft.VSTS.Common.Severity"].ShouldBe(string.Empty);
             Item.Fields["Microsoft.VSTS.Common.Severity"].IsDirty.ShouldBeTrue();
             Item.Fields["Microsoft.VSTS.Common.Severity"].IsChangedByUser.ShouldBeFalse();
             Item[CoreFieldRefNames.ChangedDate].ShouldNotBeNull();

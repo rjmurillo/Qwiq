@@ -40,6 +40,11 @@ namespace Qwiq.Client.Rest
             RegexOptions.Compiled | RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(1));
 
+        private static readonly Regex NodeLevelRegex = new Regex(
+            "^System\\.(NodeName|(?<tree>Area|Iteration)Level(?<level>[1-7]))$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
+            TimeSpan.FromSeconds(1));
+
         /// <summary>Fields that the server calculates. The SOAP client also rejects changes to these fields.</summary>
         private static readonly HashSet<string> ComputedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -298,15 +303,18 @@ namespace Qwiq.Client.Rest
             var copy = Store.CreateWorkItem(targetType, projectName);
             var isSameProject = string.Equals(projectName, ProjectName, StringComparison.OrdinalIgnoreCase);
 
-            foreach (var name in targetType.FieldDefinitions.Select(d => d.ReferenceName))
+            foreach (var name in targetType.FieldDefinitions.Select(d => d.ReferenceName).Where(CanCopy))
             {
-                if (NotCloneableFields.Contains(name) || IsReadOnlyField(name)) continue;
-                if (!isSameProject && NodeFieldPairs.ContainsKey(name)) continue;
-                if (!Type.FieldDefinitions.Contains(name)) continue;
-
                 var value = GetValue(name);
-                if (IsEmpty(value)) continue;
-                copy.SetValue(name, value);
+                if (!IsEmpty(value)) copy.SetValue(name, value);
+            }
+
+            bool CanCopy(string name)
+            {
+                return !NotCloneableFields.Contains(name)
+                       && !IsReadOnlyField(name)
+                       && (isSameProject || !NodeFieldPairs.ContainsKey(name))
+                       && Type.FieldDefinitions.Contains(name);
             }
 
             copy.SetValue(
@@ -463,8 +471,11 @@ namespace Qwiq.Client.Rest
         internal object? GetOriginalValue(string name)
         {
             EnsureField(name);
-            return ReadValue(_item, name);
+            return ToFieldValue(name, ReadValue(_item, name));
         }
+
+        /// <summary>Shows an empty text for a text field without a value, as the SOAP client does. Other fields have no value.</summary>
+        internal object? ToFieldValue(string name, object? value) => value ?? (IsTextField(name) ? string.Empty : null);
 
         internal bool IsFieldChangedByUser(string name) => _changes.ContainsKey(name);
 
@@ -484,12 +495,14 @@ namespace Qwiq.Client.Rest
         {
             if (string.IsNullOrEmpty(name)) return null;
 
-            if (_changes.TryGetValue(name, out var value)) return value is DateTime dateTime ? RelationTypes.ToLocal(dateTime) : value;
+            if (_changes.TryGetValue(name, out var value)) return ToFieldValue(name, value is DateTime dateTime ? RelationTypes.ToLocal(dateTime) : value);
+            if (TryGetNodeNameAtLevel(name, out var nodeName)) return nodeName;
             UpdateDependentField(name);
-            if (_ruleValues.TryGetValue(name, out value)) return value;
+            if (_ruleValues.TryGetValue(name, out value)) return ToFieldValue(name, value);
             if (NodeFieldPairs.TryGetValue(name, out var pair) && _changes.TryGetValue(pair, out var pairValue))
             {
-                return FindNodeValue(name, pairValue);
+                // The SOAP client keeps the last value when the node does not exist
+                return FindNodeValue(name, pairValue) ?? GetOriginalValue(name);
             }
 
             value = GetOriginalValue(name);
@@ -863,6 +876,11 @@ namespace Qwiq.Client.Rest
                    && Store.IsOneToMany(linkType.ReferenceName);
         }
 
+        private bool IsTextField(string name)
+        {
+            return FindField(name)?.Type is FieldType.String or FieldType.PlainText or FieldType.Html or FieldType.History or FieldType.TreePath or FieldType.PicklistString;
+        }
+
         private bool IsReadOnlyField(string name) => ComputedFields.Contains(name) || (FindField(name)?.ReadOnly ?? false);
 
         /// <summary>
@@ -973,6 +991,34 @@ namespace Qwiq.Client.Rest
 
             foreach (var link in removed) LinkList.Remove(link);
             foreach (var link in added.Where(link => !LinkList.Contains(link))) LinkList.Add(link);
+        }
+
+        /// <summary>
+        /// Gets the value of a field that comes from a changed area or iteration, for example the node name or the second level of the area.
+        /// </summary>
+        /// <remarks>The server calculates these fields when it saves. The SOAP client shows them immediately.</remarks>
+        private bool TryGetNodeNameAtLevel(string name, out string nodeName)
+        {
+            nodeName = string.Empty;
+            var match = NodeLevelRegex.Match(name);
+            if (!match.Success) return false;
+
+            var idField = match.Groups["tree"].Value.Equals("Iteration", StringComparison.OrdinalIgnoreCase) ? CoreFieldRefNames.IterationId : CoreFieldRefNames.AreaId;
+            var pathField = NodeFieldPairs[idField];
+            var path = _changes.TryGetValue(pathField, out var changedPath) && FindNodeValue(idField, changedPath) != null
+                           ? changedPath as string
+                           : _changes.TryGetValue(idField, out var changedId) ? FindNodeValue(pathField, changedId) as string : null;
+            if (string.IsNullOrEmpty(path)) return false;
+
+            var names = path!.Split('\\');
+            if (!match.Groups["level"].Success) nodeName = names[names.Length - 1];
+            else
+            {
+                var level = int.Parse(match.Groups["level"].Value, CultureInfo.InvariantCulture);
+                if (level <= names.Length) nodeName = names[level - 1];
+            }
+
+            return true;
         }
 
         /// <summary>

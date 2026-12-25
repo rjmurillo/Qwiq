@@ -98,7 +98,7 @@ namespace Qwiq.Client.Rest
 
         private string GetText(string referenceName) => GetValue(referenceName)?.ToString() ?? string.Empty;
 
-        private object? GetValue(string referenceName) => WorkItem.ReadValue(_item, referenceName);
+        private object? GetValue(string referenceName) => _workItem.ToFieldValue(referenceName, WorkItem.ReadValue(_item, referenceName));
 
         private class RevisionField : Qwiq.Field
         {

@@ -77,9 +77,9 @@ namespace Qwiq.Client.Rest
                 return result;
             }
 
-            foreach (var field in fields)
+            // The server lists each pair of fields in both directions
+            foreach (var field in fields.Where(f => f.DependentFields != null))
             {
-                if (field.DependentFields == null) continue;
                 result[field.ReferenceName] = new HashSet<string>(field.DependentFields.Select(f => f.ReferenceName), StringComparer.OrdinalIgnoreCase);
             }
 
