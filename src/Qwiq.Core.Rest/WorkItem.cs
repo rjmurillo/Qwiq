@@ -404,12 +404,13 @@ namespace Qwiq.Client.Rest
                 {
                     _invalidFields = errors;
 
-                    // The SOAP client reports the conflict when the merged work item breaks a rule
+                    // The SOAP client reports the conflict when it cannot save the merged work item
                     if (attempt > 1) throw new ItemAlreadyUpdatedOnServerException(ConflictMessage(), Array.Empty<IFieldConflict>(), ex);
                     throw new ValidationException(ex.Message, ex);
                 }
                 catch (VssServiceException ex) when (IsRejection(ex))
                 {
+                    if (attempt > 1) throw new ItemAlreadyUpdatedOnServerException(ConflictMessage(), Array.Empty<IFieldConflict>(), ex);
                     throw new ServerRejectedChangesException(ex);
                 }
             }

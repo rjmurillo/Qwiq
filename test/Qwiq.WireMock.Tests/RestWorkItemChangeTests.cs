@@ -568,6 +568,17 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void MergeAll_reports_a_conflict_when_the_server_rejects_the_merged_work_item()
+        {
+            Stub.AnswerNextWithConflict();
+            Stub.AnswerNextWithError(400, "WorkItemLinkInvalidException", "TF201036: You cannot add a Child link.");
+            Stub.Latest(Stub.ItemJson(5, "Resolved"));
+            Item.Links.Add(Item.CreateRelatedLink(6));
+
+            Should.Throw<InvalidOperationException>(() => Item.Save(SaveFlags.MergeAll)).GetType().Name.ShouldBe("ItemAlreadyUpdatedOnServerException");
+        }
+
+        [TestMethod]
         public void MergeLinks_saves_when_only_links_changed()
         {
             Stub.AnswerNextWithConflict();
