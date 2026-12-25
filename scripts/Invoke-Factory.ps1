@@ -29,6 +29,11 @@ $root = Split-Path -Parent $PSScriptRoot
 $toolkit = "project-toolkit@ai-agents"
 $modernization = "github-copilot-modernization@github-copilot-modernization"
 
+$marketplaceRepos = @{
+    "ai-agents"                    = "rjmurillo/ai-agents"
+    "github-copilot-modernization" = "microsoft/github-copilot-modernization"
+}
+
 # Claude Code cannot load the modernization marketplace, so only Copilot declares it.
 $requiredPlugins = [ordered]@{
     ".claude/settings.json"         = @($toolkit)
@@ -49,6 +54,14 @@ function Invoke-Native([string]$Command, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Command $($Arguments[0]) failed with exit code $LASTEXITCODE" }
 }
 
+function Get-GitState {
+    $head = & git -C $root rev-parse HEAD
+    if ($LASTEXITCODE -ne 0) { throw "git rev-parse failed with exit code $LASTEXITCODE" }
+    $changes = @(& git -C $root status --porcelain --untracked-files=all)
+    if ($LASTEXITCODE -ne 0) { throw "git status failed with exit code $LASTEXITCODE" }
+    return [pscustomobject]@{ Head = $head; Changes = $changes }
+}
+
 function Invoke-Check {
     $problems = @()
 
@@ -62,8 +75,9 @@ function Invoke-Check {
             if (-not ($settings["enabledPlugins"] -and $settings["enabledPlugins"][$plugin] -eq $true)) {
                 $problems += "${file}: $plugin is not enabled"
             }
-            if (-not ($settings["extraKnownMarketplaces"] -and $settings["extraKnownMarketplaces"][$marketplace])) {
-                $problems += "${file}: marketplace $marketplace is not declared"
+            $repo = $settings.extraKnownMarketplaces.$marketplace.source.repo
+            if ($repo -cne $marketplaceRepos[$marketplace]) {
+                $problems += "${file}: marketplace $marketplace must use $($marketplaceRepos[$marketplace]) (found: '$repo')"
             }
         }
     }
@@ -109,7 +123,10 @@ Constraints for every recommendation:
 - Keep every shipped target framework (net472, net48, net481, net10.0) and the public API.
 - $($frameworkOnlyProjects -join ' and ') stay on net472 because the TFS SOAP client has no modern .NET build.
 "@
-    $before = (& git -C $root status --porcelain) -join "`n"
+    # The agent runs tools without prompts. Start from a clean tree so that every change it makes is visible.
+    $before = Get-GitState
+    if ($before.Changes.Count -gt 0) { throw "Commit or set aside your changes before the assessment:`n$($before.Changes -join "`n")" }
+
     $started = Get-Date
     $previousHookScripts = $env:APPMOD_HOOK_SCRIPTS_DIR
     $env:APPMOD_HOOK_SCRIPTS_DIR = $hookScripts
@@ -124,14 +141,19 @@ Constraints for every recommendation:
         $env:APPMOD_HOOK_SCRIPTS_DIR = $previousHookScripts
     }
 
-    $after = (& git -C $root status --porcelain) -join "`n"
-    if ($before -ne $after) { throw "The assessment changed files outside .github/modernize. Review 'git status'." }
+    $after = Get-GitState
+    if ($after.Head -ne $before.Head) { throw "The assessment moved HEAD from $($before.Head) to $($after.Head)" }
+    if ($after.Changes.Count -gt 0) { throw "The assessment changed files outside .github/modernize:`n$($after.Changes -join "`n")" }
 
-    # Copilot exits 0 even when the agent stops early, so require a new report.
-    $reports = @(Get-ChildItem -Path (Join-Path $root ".github/modernize") -Recurse -File -Force -ErrorAction SilentlyContinue |
-            Where-Object { $_.LastWriteTime -ge $started })
-    if ($reports.Count -eq 0) { throw "The assessment wrote no report to .github/modernize. Read the Copilot output above." }
-    Write-Host "Factory assessment wrote $($reports.Count) file(s) to .github/modernize" -ForegroundColor Green
+    # Copilot exits 0 even when the agent stops early. The plugin writes verification.json only after it checks the report.
+    $reports = Join-Path $root ".github/modernize/assessment/reports"
+    $verification = Get-ChildItem -Path $reports -Filter "verification.json" -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -ge $started } | Sort-Object LastWriteTime | Select-Object -Last 1
+    if (-not $verification) { throw "The assessment produced no verified report. Read the Copilot output above." }
+
+    $status = (Get-Content -Raw -LiteralPath $verification.FullName | ConvertFrom-Json).status
+    if ($status -ne "success") { throw "The assessment verification status is '$status': $($verification.FullName)" }
+    Write-Host "Factory assessment passed: $($verification.DirectoryName)" -ForegroundColor Green
 }
 
 function Invoke-Gate {

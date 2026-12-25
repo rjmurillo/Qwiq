@@ -54,7 +54,7 @@ Do not copy agent or skill files into this repository. The plugins supply them, 
 
 The slash commands are the Claude Code names. In Copilot CLI, name the skill in the prompt, for example `Use /plan for this finding`.
 
-Assess took 10 to 16 minutes and about 1 Copilot credit per run in December 2026. It lets the agent run tools without a prompt, denies direct `git commit` and `git push` commands, and fails if git reports a change outside `.github/modernize/`. The plugin installs .NET AppCAT in `~/.appcat-dotnet` on the first run.
+Assess took 10 to 16 minutes and about 1 Copilot credit per run in December 2026. It needs a clean working tree, and it fails if the agent moves `HEAD`, changes a file that git tracks or does not ignore, or produces no verified report. The agent runs tools without a prompt and with your permissions, and the denied `git commit` and `git push` commands are not a sandbox. Run Assess only on code that you trust, or in a container. The plugin installs .NET AppCAT in `~/.appcat-dotnet` on the first run.
 
 Run Assess through the script. It works around two defects that stop plugin 1.24.0 in Copilot CLI on Linux:
 
