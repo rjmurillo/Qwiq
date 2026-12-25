@@ -40,6 +40,8 @@ $requiredPlugins = [ordered]@{
     ".github/copilot/settings.json" = @($toolkit, $modernization)
 }
 
+$shippedFrameworks = @("net472", "net48", "net481", "net10.0")
+
 # These projects depend on the TFS SOAP client object model, which exists only for .NET Framework.
 $frameworkOnlyProjects = @("Qwiq.Client.Soap", "Qwiq.Identity.Soap")
 
@@ -82,20 +84,22 @@ function Invoke-Check {
         }
     }
 
-    $projects = @(Get-ChildItem -Path (Join-Path $root "src") -Filter "*.csproj" -Recurse)
-    if ($projects.Count -eq 0) { $problems += "src: no projects found" }
+    # Qwiq.Mocks ships as a package but lives under test.
+    $projects = @(Get-ChildItem -Path (Join-Path $root "src") -Filter "*.csproj" -Recurse) +
+        @(Get-Item -LiteralPath (Join-Path $root "test/Qwiq.Mocks/Qwiq.Mocks.csproj"))
     foreach ($project in $projects) {
-        $frameworks = Get-TargetFramework $project.FullName
-        if ($project.BaseName -notin $frameworkOnlyProjects -and "net10.0" -notin $frameworks) {
-            $problems += "$($project.Name): does not target net10.0 (found: $($frameworks -join ', '))"
+        $expected = if ($project.BaseName -in $frameworkOnlyProjects) { @("net472") } else { $shippedFrameworks }
+        $actual = Get-TargetFramework $project.FullName
+        if (Compare-Object $expected $actual) {
+            $problems += "$($project.Name): must target $($expected -join ';') (found: $($actual -join ';'))"
         }
     }
 
     if ($problems.Count -gt 0) {
-        $problems | ForEach-Object { Write-Host "FAIL: $_" -ForegroundColor Red }
+        $problems | ForEach-Object { Write-Output "FAIL: $_" }
         throw "Factory check failed with $($problems.Count) problem(s)"
     }
-    Write-Host "Factory check passed: plugin settings and $($projects.Count) src projects" -ForegroundColor Green
+    Write-Output "Factory check passed: plugin settings and $($projects.Count) shipped projects"
 }
 
 function Invoke-Assess {
@@ -120,7 +124,7 @@ When you call run-appcat, pass --run-dir as a path relative to the repository ro
 On Linux, .NET AppCAT writes an absolute report path under the current directory, and the report is then not found.
 Pass the same report to verify-artifacts with --appcat-report.
 Constraints for every recommendation:
-- Keep every shipped target framework (net472, net48, net481, net10.0) and the public API.
+- Keep every shipped target framework ($($shippedFrameworks -join ', ')) and the public API.
 - $($frameworkOnlyProjects -join ' and ') stay on net472 because the TFS SOAP client has no modern .NET build.
 "@
     # The agent runs tools without prompts. Start from a clean tree so that every change it makes is visible.
@@ -153,14 +157,14 @@ Constraints for every recommendation:
 
     $status = (Get-Content -Raw -LiteralPath $verification.FullName | ConvertFrom-Json).status
     if ($status -ne "success") { throw "The assessment verification status is '$status': $($verification.FullName)" }
-    Write-Host "Factory assessment passed: $($verification.DirectoryName)" -ForegroundColor Green
+    Write-Output "Factory assessment passed: $($verification.DirectoryName)"
 }
 
-function Invoke-Gate {
+function Invoke-Gate([string]$BuildConfiguration) {
     Invoke-Check
     Push-Location $root
     try {
-        Invoke-Native "dotnet" @("build", "Qwiq.sln", "-c", $Configuration)
+        Invoke-Native "dotnet" @("build", "Qwiq.sln", "-c", $BuildConfiguration)
 
         # Package.Tests needs the .nupkg files that only the Windows build creates.
         $tests = @(Get-ChildItem -Path "test" -Filter "*Tests.csproj" -Recurse | Where-Object {
@@ -172,15 +176,15 @@ function Invoke-Gate {
         $filter = "TestCategory!=localOnly&TestCategory!=Benchmark&TestCategory!=SOAP&TestCategory!=REST&TestCategory!=IntegrationTests"
         foreach ($test in $tests) {
             Invoke-Native "dotnet" @(
-                "test", $test.FullName, "-c", $Configuration, "--no-build", "--framework", "net10.0", "--filter", $filter)
+                "test", $test.FullName, "-c", $BuildConfiguration, "--no-build", "--framework", "net10.0", "--filter", $filter)
         }
     }
     finally { Pop-Location }
-    Write-Host "Factory gate passed: build and $($tests.Count) net10.0 test projects" -ForegroundColor Green
+    Write-Output "Factory gate passed: build and $($tests.Count) net10.0 test projects"
 }
 
 switch ($Stage) {
     "Check" { Invoke-Check }
     "Assess" { Invoke-Assess }
-    "Gate" { Invoke-Gate }
+    "Gate" { Invoke-Gate $Configuration }
 }
