@@ -123,6 +123,9 @@ namespace Qwiq.Client.Rest
             var p = (Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItemErrorPolicy)o.WorkItemErrorPolicy;
             var f = o.WorkItemExpand == WorkItemExpand.None ? o.DefaultFields?.ToArray() : null;
 
+            // The type of a work item comes from these fields. The configuration of the SOAP package does not add them.
+            if (f?.Length > 0) f = f.Union(WorkItemStoreConfiguration.MandatoryFields, StringComparer.OrdinalIgnoreCase).ToArray();
+
             // The caller can change the configuration before a lazy query returns its first work item
             _expand = o.WorkItemExpand;
             _requestedFields = f;

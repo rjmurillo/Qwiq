@@ -40,6 +40,13 @@ namespace Qwiq.WireMock
 
     [TestClass]
     [TestCategory("WireMock")]
+    public class Given_a_SOAP_query_on_modern_NET_that_returns_some_fields : Given_a_REST_query_that_returns_some_fields
+    {
+        protected override IWorkItemStore CreateStore(WireMockRestStoreContext context) => context.CreateSoapWorkItemStore();
+    }
+
+    [TestClass]
+    [TestCategory("WireMock")]
     public class Given_a_SOAP_store_on_modern_NET_When_shared_data_is_read : Given_a_REST_store_When_shared_data_is_read
     {
         protected override IWorkItemStore CreateStore(WireMockRestStoreContext context) => context.CreateSoapWorkItemStore();

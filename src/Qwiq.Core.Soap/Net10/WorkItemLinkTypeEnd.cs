@@ -16,7 +16,7 @@ namespace Qwiq.Client.Soap
         /// <summary>
         /// Gets the ID of the link type end.
         /// </summary>
-        /// <exception cref="NotSupportedException">The REST API does not give the ID of a custom link type.</exception>
+        /// <exception cref="NotSupportedException">The REST API does not give the ID. Only the Hierarchy, Dependency, and Related types have one.</exception>
         public int Id => _id ?? throw new NotSupportedException(
                              $"The REST API does not give the ID of the link type '{ImmutableName}'. Use {nameof(ImmutableName)} instead.");
     }

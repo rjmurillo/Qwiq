@@ -120,7 +120,7 @@ if (bug.IsValid())
 - The server evaluates the work item rules. `Validate()` and `IsValid()` send a request.
 - A change to one field does not change the dependent fields immediately. Call `ApplyRules()` to get their values before you save.
 - Dates are in UTC.
-- The REST API does not give the IDs of custom link types. Use `ImmutableName` to compare link types.
+- The REST API does not give link type IDs. `LinkTypeId()` returns a hash of the name. Use `ImmutableName` to compare link types.
 
 ## Authentication Best Practices
 

@@ -540,6 +540,16 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void The_request_has_the_fields_that_give_the_type()
+        {
+            var fields = Server.LogEntries.Last(e => e.RequestMessage.Path.EndsWith("/_apis/wit/workItems", StringComparison.OrdinalIgnoreCase))
+                               .RequestMessage.Query!["fields"].SelectMany(value => value.Split(','));
+
+            fields.ShouldBe([CoreFieldRefNames.Id, "Custom.Empty", CoreFieldRefNames.TeamProject, CoreFieldRefNames.WorkItemType], ignoreOrder: true);
+            Item.Type.Name.ShouldBe("Bug");
+        }
+
+        [TestMethod]
         public void A_requested_field_without_a_value_does_not_load_again()
         {
             ((Client.Rest.WorkItem)Unwrap(Item)).GetOriginalValue("Custom.Empty").ShouldBeNull();
