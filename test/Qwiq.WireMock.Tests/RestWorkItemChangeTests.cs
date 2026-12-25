@@ -209,6 +209,67 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void A_dependent_field_shows_the_value_that_the_rules_set()
+        {
+            Stub.AnswerNext(200, Stub.ItemJson(3, "Resolved", reason: "Fixed"));
+            Item.State = "Resolved";
+            Stub.Changes.ShouldBeEmpty();
+
+            Item.Title.ShouldBe("First");
+            Stub.Changes.ShouldBeEmpty();
+
+            Item[CoreFieldRefNames.Reason].ShouldBe("Fixed");
+            Item.Fields[CoreFieldRefNames.Reason].IsDirty.ShouldBeTrue();
+            Item.Fields[CoreFieldRefNames.Reason].IsChangedByUser.ShouldBeFalse();
+            Stub.Changes.Count.ShouldBe(1);
+            Stub.Saves.ShouldBeEmpty();
+        }
+
+        [TestMethod]
+        public void A_dependent_field_keeps_its_value_when_the_rules_reject_the_change()
+        {
+            Stub.AnswerNextWithRuleErrors((CoreFieldRefNames.State, "invalidListValue"));
+            Item.State = "NoSuchState";
+
+            Item[CoreFieldRefNames.Reason].ShouldBe("New");
+            Item[CoreFieldRefNames.Reason].ShouldBe("New");
+            Stub.Changes.Count.ShouldBe(1);
+            Item.IsValid().ShouldBeFalse();
+        }
+
+        [TestMethod]
+        public void A_dependent_field_that_the_caller_sets_is_saved_even_with_its_original_value()
+        {
+            Item.State = "Resolved";
+            Item[CoreFieldRefNames.Reason] = "New";
+            Item.Save();
+
+            Stub.Changes.Count.ShouldBe(1);
+            Stub.Saves.Single().Operations.ShouldBe(["test /rev 3", "add /fields/System.State \"Resolved\"", "add /fields/System.Reason \"New\""]);
+        }
+
+        [TestMethod]
+        public void Dates_are_in_local_time()
+        {
+            var created = new DateTime(2025, 12, 4, 22, 0, 16, 113, DateTimeKind.Utc);
+
+            Item.CreatedDate.ShouldBe(created.ToLocalTime());
+            Item.CreatedDate.Kind.ShouldBe(DateTimeKind.Local);
+            ((DateTime)Item.Revisions.First()[CoreFieldRefNames.CreatedDate]!).Kind.ShouldBe(DateTimeKind.Local);
+        }
+
+        [TestMethod]
+        public void A_changed_date_is_local_and_is_saved_in_UTC()
+        {
+            var date = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Local);
+            Item["Microsoft.VSTS.Common.ClosedDate"] = date;
+
+            Item["Microsoft.VSTS.Common.ClosedDate"].ShouldBe(date);
+            Item.Save();
+            Stub.Saves.Single().Operations[1].ShouldBe($"add /fields/Microsoft.VSTS.Common.ClosedDate \"{date.ToUniversalTime():yyyy-MM-ddTHH:mm:ssZ}\"");
+        }
+
+        [TestMethod]
         public void Counts_come_from_the_relations()
         {
             Item.AttachedFileCount.ShouldBe(1);
@@ -513,7 +574,7 @@ namespace Qwiq.WireMock
             attachment.Extension.ShouldBe(".jpg");
             attachment.Length.ShouldBe(71195);
             attachment.IsSaved.ShouldBeTrue();
-            attachment.AttachedTime.ShouldBe(new DateTime(2025, 12, 5, 1, 50, 27, 873, DateTimeKind.Utc));
+            attachment.AttachedTime.ShouldBe(new DateTime(2025, 12, 5, 1, 50, 27, 873, DateTimeKind.Utc).ToLocalTime());
             attachment.Uri.AbsolutePath.ShouldEndWith("26c3ffa2-f7d9-4b53-971d-28cf15d4b1ab");
         }
     }

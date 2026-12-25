@@ -37,7 +37,8 @@ namespace Qwiq.Client.Rest
         /// </remarks>
         private static readonly Regex InvalidFieldRegex = new Regex(
             "(?<code>TF401326|TF401347):[^']*('(?<status>\\w+)'[^']*)?'(?<field>[\\w.]+)'",
-            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+            RegexOptions.Compiled | RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
 
         /// <summary>Fields that the server calculates. The SOAP client also rejects changes to these fields.</summary>
         private static readonly HashSet<string> ComputedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -92,6 +93,7 @@ namespace Qwiq.Client.Rest
         private LinkCollection? _links;
         private HashSet<string>? _loadedFields;
         private bool _relationsLoaded = true;
+        private bool _rulesApplied;
         private IReadOnlyList<IRevision>? _revisions;
         private string? _url;
 
@@ -254,13 +256,14 @@ namespace Qwiq.Client.Rest
             if (!IsDirty) return;
 
             _ruleValues.Clear();
+            _rulesApplied = true;
             var result = RunServerValidation();
             if (result == null) return;
 
             foreach (var field in result.Fields)
             {
                 var isChangedBy = string.Equals(field.Key, CoreFieldRefNames.ChangedBy, StringComparison.OrdinalIgnoreCase);
-                if (isChangedBy ? doNotUpdateChangedBy : IsReadOnlyField(field.Key)) continue;
+                if (isChangedBy ? doNotUpdateChangedBy : IsReadOnlyField(field.Key) && !DependsOnChange(field.Key)) continue;
                 if (_changes.ContainsKey(field.Key) || IsHistory(field.Key)) continue;
 
                 var value = ReadValue(result, field.Key);
@@ -433,7 +436,12 @@ namespace Qwiq.Client.Rest
         internal static object? ReadValue(ServerWorkItem item, string name)
         {
             item.Fields.TryGetValue(name, out object? value);
-            return value is IdentityRef identityRef ? FormatIdentityRef(identityRef) : value;
+            return value switch
+            {
+                IdentityRef identityRef => FormatIdentityRef(identityRef),
+                DateTime dateTime => RelationTypes.ToLocal(dateTime),
+                _ => value,
+            };
         }
 
         internal ValidationState GetFieldState(string name)
@@ -453,6 +461,7 @@ namespace Qwiq.Client.Rest
 
         internal bool IsFieldDirty(string name)
         {
+            UpdateDependentField(name);
             return HasUpdate(name) || (NodeFieldPairs.TryGetValue(name, out var pair) && HasUpdate(pair));
 
             bool HasUpdate(string field) => _changes.ContainsKey(field) || _ruleValues.ContainsKey(field);
@@ -466,7 +475,8 @@ namespace Qwiq.Client.Rest
         {
             if (string.IsNullOrEmpty(name)) return null;
 
-            if (_changes.TryGetValue(name, out var value)) return value;
+            if (_changes.TryGetValue(name, out var value)) return value is DateTime dateTime ? RelationTypes.ToLocal(dateTime) : value;
+            UpdateDependentField(name);
             if (_ruleValues.TryGetValue(name, out value)) return value;
             if (NodeFieldPairs.TryGetValue(name, out var pair) && _changes.TryGetValue(pair, out var pairValue))
             {
@@ -484,17 +494,21 @@ namespace Qwiq.Client.Rest
             if (string.IsNullOrEmpty(name)) return;
 
             value = ConvertValue(name, value);
-            if (AreEqual(value, GetValue(name)) && !IsHistory(name)) return;
+
+            // A rule can set this field on the server, so send the value even when it is the original one
+            var dependsOnChange = !_changes.ContainsKey(name) && DependsOnChange(name);
+            if (!dependsOnChange && !IsHistory(name) && AreEqual(value, GetValue(name))) return;
             if (IsReadOnlyField(name)) throw new ValidationException($"The field '{name}' is read-only.");
 
             // The path and the ID name the same node, so the last one that the caller sets wins
             if (NodeFieldPairs.TryGetValue(name, out var pair)) _changes.Remove(pair);
 
-            if (IsHistory(name) ? IsEmpty(value) : AreEqual(value, GetOriginalValue(name))) _changes.Remove(name);
+            if (!dependsOnChange && (IsHistory(name) ? IsEmpty(value) : AreEqual(value, GetOriginalValue(name)))) _changes.Remove(name);
             else _changes[name] = value;
 
             // The rules can give other results for the new value
             _ruleValues.Clear();
+            _rulesApplied = false;
             ClearValidation();
         }
 
@@ -715,10 +729,19 @@ namespace Qwiq.Client.Rest
             return LinkList.Count(link => link.BaseType == type);
         }
 
+        private bool DependsOnChange(string name)
+        {
+            return _changes.Count > 0
+                   && _store != null
+                   && Type is WorkItemType type
+                   && _changes.Keys.Any(changed => !string.Equals(changed, name, StringComparison.OrdinalIgnoreCase) && type.GetDependentFields(changed).Contains(name, StringComparer.OrdinalIgnoreCase));
+        }
+
         private void DiscardChanges()
         {
             _changes.Clear();
             _ruleValues.Clear();
+            _rulesApplied = false;
             _links = null;
             _attachments = null;
             ClearValidation();
@@ -992,6 +1015,17 @@ namespace Qwiq.Client.Rest
         {
             DiscardChanges();
             SetServerItem(item);
+        }
+
+        /// <summary>
+        /// Gets the value that the rules give to a field after another field changed. The SOAP client applies the rules in its own process.
+        /// </summary>
+        private void UpdateDependentField(string name)
+        {
+            // The path and the ID of a node come from the project, which does not need the rules
+            if (_rulesApplied || NodeFieldPairs.ContainsKey(name) || !DependsOnChange(name)) return;
+
+            ApplyRules(doNotUpdateChangedBy: true);
         }
 
         [ContractInvariantMethod]

@@ -29,7 +29,7 @@ namespace Qwiq.Client.Rest
             _comment = _originalComment;
         }
 
-        public DateTime AttachedTime => RelationTypes.GetUtcDateTime(_relation.Attributes, "authorizedDate");
+        public DateTime AttachedTime => RelationTypes.GetLocalDateTime(_relation.Attributes, "authorizedDate");
 
         public string Comment
         {
@@ -49,13 +49,13 @@ namespace Qwiq.Client.Rest
             }
         }
 
-        public DateTime CreationTime => RelationTypes.GetUtcDateTime(_relation.Attributes, "resourceCreatedDate");
+        public DateTime CreationTime => RelationTypes.GetLocalDateTime(_relation.Attributes, "resourceCreatedDate");
 
         public string Extension => Path.GetExtension(Name);
 
         public bool IsSaved => Index >= 0;
 
-        public DateTime LastWriteTime => RelationTypes.GetUtcDateTime(_relation.Attributes, "resourceModifiedDate");
+        public DateTime LastWriteTime => RelationTypes.GetLocalDateTime(_relation.Attributes, "resourceModifiedDate");
 
         public long Length => RelationTypes.GetInt64(_relation.Attributes, "resourceSize");
 

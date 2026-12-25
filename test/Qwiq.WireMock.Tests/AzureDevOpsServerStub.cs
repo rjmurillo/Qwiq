@@ -67,6 +67,10 @@ namespace Qwiq.WireMock
                 "Microsoft.VSTS.Common.Priority":2,"Microsoft.VSTS.Common.Severity":"3 - Medium"},"url":"{{{baseUrl}}}/WIT/_apis/wit/workItems/$Bug"}
                 """);
 
+            Get("/_apis/wit/workItemTypes/Bug/fields", List(
+                "{\"referenceName\":\"System.State\",\"name\":\"State\",\"dependentFields\":[{\"referenceName\":\"System.State\"},{\"referenceName\":\"System.Reason\"},{\"referenceName\":\"Microsoft.VSTS.Common.ClosedDate\"}]}",
+                "{\"referenceName\":\"System.Title\",\"name\":\"Title\",\"dependentFields\":[]}"));
+
             Get("/_apis/wit/workItems/5/revisions", List(ItemJson(1, "New"), ItemJson(2, "New", title: "Second"), ItemJson(3, "Active", title: "Second")));
             Get("/_apis/wit/workItems/5/revisions/\\d+", ItemJson(3, "Active"));
             Latest(ItemJson(3, "Active"));

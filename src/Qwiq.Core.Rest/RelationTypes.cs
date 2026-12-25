@@ -9,6 +9,8 @@ namespace Qwiq.Client.Rest
     /// </summary>
     internal static class RelationTypes
     {
+        private const int NoEndYear = 9999;
+
         internal const string AttachedFile = "AttachedFile";
         internal const string ArtifactLink = "ArtifactLink";
         internal const string Hyperlink = "Hyperlink";
@@ -31,6 +33,18 @@ namespace Qwiq.Client.Rest
         {
             if (attributes == null || !attributes.TryGetValue(name, out var value) || value == null) return 0;
             return Convert.ToInt64(value, CultureInfo.InvariantCulture);
+        }
+
+        internal static DateTime GetLocalDateTime(IDictionary<string, object>? attributes, string name)
+        {
+            return ToLocal(GetUtcDateTime(attributes, name));
+        }
+
+        /// <summary>Converts a date from the server to local time, as the SOAP client does.</summary>
+        /// <remarks>The first and the last date mean "no date", so they do not change.</remarks>
+        internal static DateTime ToLocal(DateTime value)
+        {
+            return value == DateTime.MinValue || value.Year == NoEndYear ? value : value.ToLocalTime();
         }
 
         internal static DateTime GetUtcDateTime(IDictionary<string, object>? attributes, string name)
