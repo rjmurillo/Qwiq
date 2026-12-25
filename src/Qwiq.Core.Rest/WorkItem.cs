@@ -522,6 +522,12 @@ namespace Qwiq.Client.Rest
             if (!dependsOnChange && !IsHistory(name) && AreEqual(value, GetValue(name))) return;
             if (IsReadOnlyField(name)) throw new ValidationException($"The field '{name}' is read-only.");
 
+            // The SOAP client also rejects an ID without a node here. It reports a path without a node when it validates.
+            if (_store != null && IsNodeId(name) && (value == null || !IsNumber(value) || FindNodeValue(NodeFieldPairs[name], value) == null))
+            {
+                throw new ValidationException($"The field '{name}' does not accept the ID '{value}'. The project does not have this node.");
+            }
+
             // The path and the ID name the same node, so the last one that the caller sets wins
             if (NodeFieldPairs.TryGetValue(name, out var pair)) _changes.Remove(pair);
 
@@ -564,6 +570,12 @@ namespace Qwiq.Client.Rest
         private static bool IsEmpty(object? value) => value == null || (value is string text && text.Length == 0);
 
         private static bool IsHistory(string name) => string.Equals(name, CoreFieldRefNames.History, StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsNodeId(string name)
+        {
+            return string.Equals(name, CoreFieldRefNames.AreaId, StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(name, CoreFieldRefNames.IterationId, StringComparison.OrdinalIgnoreCase);
+        }
 
         private static bool IsNumber(object value)
         {

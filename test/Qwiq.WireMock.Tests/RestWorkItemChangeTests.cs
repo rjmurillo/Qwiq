@@ -185,6 +185,15 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void An_area_ID_that_does_not_exist_is_rejected()
+        {
+            Should.Throw<Client.Rest.ValidationException>(() => Item.AreaId = 99999);
+            Should.Throw<Client.Rest.ValidationException>(() => Item.AreaId = null);
+            Item.AreaId.ShouldBe(12);
+            Item.IsDirty.ShouldBeFalse();
+        }
+
+        [TestMethod]
         public void A_text_field_without_a_value_is_an_empty_text()
         {
             Item["Microsoft.VSTS.TCM.ReproSteps"].ShouldBe(string.Empty);
