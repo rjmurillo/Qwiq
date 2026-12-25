@@ -130,6 +130,9 @@ namespace Qwiq.Client.Rest
             foreach (var s in qry) ts.Add(c.GetWorkItemsAsync(s, f, _asOf, e, p, null, t));
             // This is done in parallel so keep performance similar to the SOAP client
             var results = Task.WhenAll(ts.ToArray()).ConfigureAwait(false).GetAwaiter().GetResult();
+
+            // With WorkItemErrorPolicy.Omit the server returns null for a work item that it cannot find
+            foreach (var result in results) result.RemoveAll(item => item == null);
             return results;
         }
 

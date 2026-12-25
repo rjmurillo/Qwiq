@@ -132,7 +132,7 @@ namespace Qwiq.Client.Rest
             return new WorkItem(item, type, name => WorkItemLinkTypes[name], this);
         }
 
-        internal virtual IHyperlink CreateHyperlink(string location) => new Hyperlink(location);
+        internal virtual IHyperlink CreateHyperlink(string location, string? comment) => new Hyperlink(location, comment);
 
         internal virtual IWorkItemLinkInfo CreateLinkInfo(int sourceId, int targetId, Lazy<IWorkItemLinkTypeEnd?> linkTypeEnd)
         {

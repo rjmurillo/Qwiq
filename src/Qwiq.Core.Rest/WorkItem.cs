@@ -195,6 +195,8 @@ namespace Qwiq.Client.Rest
             }
         }
 
+        internal Func<string, string?, IHyperlink>? HyperlinkFunc => _store == null ? null : _store.CreateHyperlink;
+
         private bool IsNew => Id == 0;
 
         private LinkCollection LinkList
@@ -204,7 +206,12 @@ namespace Qwiq.Client.Rest
                 if (_links == null)
                 {
                     EnsureRelations();
-                    _links = new LinkCollection(_item.Relations, _linkFunc, () => Id, ClearValidation);
+                    _links = new LinkCollection(
+                        _item.Relations,
+                        _linkFunc,
+                        () => Id,
+                        ClearValidation,
+                        HyperlinkFunc);
                 }
 
                 return _links;
@@ -327,7 +334,7 @@ namespace Qwiq.Client.Rest
 
         public override IHyperlink CreateHyperlink(string location)
         {
-            return _store?.CreateHyperlink(location) ?? new Hyperlink(location);
+            return _store?.CreateHyperlink(location, null) ?? new Hyperlink(location);
         }
 
         public override IRelatedLink CreateRelatedLink(int relatedWorkItemId, IWorkItemLinkTypeEnd? linkTypeEnd = null)

@@ -18,7 +18,7 @@ Thank you for your interest in contributing to QWIQ! This guide will help you ge
 
 ### Prerequisites
 
-- **Windows machine** - Required for full framework coverage (`net472` SOAP client)
+- **Windows machine** - Required to run the `net472` tests, which include the TFS SOAP client
 - **.NET 10 SDK** - Pinned version in `global.json`
 - **Visual Studio 2022+** or **VS Code** with C# extension
 - **Git** for version control
@@ -278,6 +278,7 @@ Integration tests require access to the Azure DevOps sandbox environment.
 
 ```powershell
 # Run all integration tests (requires Windows + Azure DevOps access)
+# On net472 the SOAP tests use the TFS SOAP client. On net10.0 they use the REST API.
 dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --logger "console;verbosity=detailed"
 
 # Run only REST tests (skips SOAP which requires special auth)
@@ -285,6 +286,10 @@ dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --filter "T
 
 # Run excluding SOAP tests (for MSA accounts with MFA)
 dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --filter "TestCategory!=SOAP"
+
+# Run on Linux or macOS with an access token
+$env:QWIQ_ACCESS_TOKEN = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
+dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --framework net10.0
 ```
 
 #### Test Categories
@@ -558,7 +563,7 @@ QWIQ provides two client implementations:
 | Client   | Project            | Use Case                            | API Type  |
 | -------- | ------------------ | ----------------------------------- | --------- |
 | **REST** | `Qwiq.Client.Rest` | Modern Azure DevOps Services/Server | HTTP/JSON |
-| **SOAP** | `Qwiq.Client.Soap` | Legacy TFS on-premises              | SOAP/XML  |
+| **SOAP** | `Qwiq.Client.Soap` | Legacy TFS on-premises              | SOAP/XML on `net472`, HTTP/JSON on `net10.0` |
 
 Both implement `IWorkItemStore` and use factory patterns for creation.
 

@@ -22,15 +22,17 @@ namespace Qwiq.Client.Rest
         /// <param name="linkFunc">Finds a link type by its reference name.</param>
         /// <param name="ownerId">Returns the ID of the work item that has these links.</param>
         /// <param name="changed">The action to run after a link is added or removed.</param>
+        /// <param name="hyperlinkFunc">Creates a hyperlink from a location and a comment.</param>
         internal LinkCollection(
             IList<WorkItemRelation>? relations,
             Func<string, IWorkItemLinkType> linkFunc,
             Func<int>? ownerId = null,
-            Action? changed = null)
+            Action? changed = null,
+            Func<string, string?, IHyperlink>? hyperlinkFunc = null)
         {
             ArgumentNullException.ThrowIfNull(linkFunc);
 
-            _entries = ReadEntries(relations, linkFunc);
+            _entries = ReadEntries(relations, linkFunc, hyperlinkFunc);
             _ownerId = ownerId;
             _changed = changed;
         }
@@ -121,9 +123,10 @@ namespace Qwiq.Client.Rest
 
         internal static IReadOnlyList<ILink> ReadLinks(
             IList<WorkItemRelation>? relations,
-            Func<string, IWorkItemLinkType> linkFunc)
+            Func<string, IWorkItemLinkType> linkFunc,
+            Func<string, string?, IHyperlink>? hyperlinkFunc = null)
         {
-            return ReadEntries(relations, linkFunc).ConvertAll(e => e.Link);
+            return ReadEntries(relations, linkFunc, hyperlinkFunc).ConvertAll(e => e.Link);
         }
 
         /// <summary>Creates the relation that saves a link.</summary>
@@ -207,28 +210,34 @@ namespace Qwiq.Client.Rest
             return end.LinkType != null && !end.LinkType.IsDirectional ? end.LinkType.ReferenceName : end.ImmutableName;
         }
 
-        private static List<Entry> ReadEntries(IList<WorkItemRelation>? relations, Func<string, IWorkItemLinkType> linkFunc)
+        private static List<Entry> ReadEntries(
+            IList<WorkItemRelation>? relations,
+            Func<string, IWorkItemLinkType> linkFunc,
+            Func<string, string?, IHyperlink>? hyperlinkFunc)
         {
             var entries = new List<Entry>(relations?.Count ?? 0);
             if (relations == null) return entries;
 
             for (var i = 0; i < relations.Count; i++)
             {
-                var link = ReadLink(relations[i], linkFunc);
+                var link = ReadLink(relations[i], linkFunc, hyperlinkFunc);
                 if (link != null) entries.Add(new Entry(link, i));
             }
 
             return entries;
         }
 
-        private static ILink? ReadLink(WorkItemRelation relation, Func<string, IWorkItemLinkType> linkFunc)
+        private static ILink? ReadLink(
+            WorkItemRelation relation,
+            Func<string, IWorkItemLinkType> linkFunc,
+            Func<string, string?, IHyperlink>? hyperlinkFunc)
         {
             var rel = string.Intern(relation.Rel);
             var comment = RelationTypes.GetString(relation.Attributes, RelationTypes.CommentAttribute);
 
             // The work item exposes attached files through IWorkItem.Attachments
             if (RelationTypes.Is(rel, RelationTypes.AttachedFile)) return null;
-            if (RelationTypes.Is(rel, RelationTypes.Hyperlink)) return new Hyperlink(relation.Url, comment);
+            if (RelationTypes.Is(rel, RelationTypes.Hyperlink)) return hyperlinkFunc?.Invoke(relation.Url, comment) ?? new Hyperlink(relation.Url, comment);
             if (RelationTypes.Is(rel, RelationTypes.ArtifactLink))
             {
                 return new ExternalLink(

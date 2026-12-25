@@ -44,7 +44,7 @@ namespace Qwiq.Client.Rest
         /// </summary>
         public int Index { get; }
 
-        public IEnumerable<ILink> Links => _links ??= LinkCollection.ReadLinks(_item.Relations, _linkFunc);
+        public IEnumerable<ILink> Links => _links ??= LinkCollection.ReadLinks(_item.Relations, _linkFunc, _workItem.HyperlinkFunc);
 
         public int? Rev => Index;
 
