@@ -155,7 +155,7 @@ namespace Qwiq.WireMock
         [TestMethod]
         public void Bad_arguments_are_errors()
         {
-            Should.Throw<ArgumentNullException>(() => Service.ReadIdentities((IEnumerable<IIdentityDescriptor>)null!));
+            Should.Throw<ArgumentNullException>(() => Service.ReadIdentities(null!));
             Should.Throw<ArgumentNullException>(() => Service.ReadIdentities(IdentitySearchFactor.General, null!));
             Should.Throw<ArgumentException>(() => Service.ReadIdentities(IdentitySearchFactor.General, [""]));
             Should.Throw<ArgumentException>(() => Service.ReadIdentity(IdentitySearchFactor.General, ""));

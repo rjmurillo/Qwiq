@@ -214,6 +214,18 @@ namespace Qwiq.Client.Rest
             return proj.WorkItemTypes[wits!];
         }
 
+        /// <remarks>
+        /// A link type without a direction has one name in the query result, for example "System.LinkTypes.Related".
+        /// The collection has the name of the forward end, "System.LinkTypes.Related-Forward".
+        /// </remarks>
+        private static IWorkItemLinkTypeEnd? FindLinkTypeEnd(IWorkItemLinkTypeEndCollection ends, string? relation)
+        {
+            // The source of a tree query has no link
+            if (relation == null || relation.Length == 0) return null;
+            if (ends.TryGetByName(relation, out IWorkItemLinkTypeEnd? end)) return end;
+            return ends.TryGetByName(relation + "-Forward", out end) ? end : null;
+        }
+
         private ReadOnlyCollection<IWorkItemLinkInfo> RunkLinkQueryImpl()
         {
             // Eager loading for the link type ID (which is not returned by the REST API) causes ~250ms delay
@@ -226,7 +238,7 @@ namespace Qwiq.Client.Rest
 
             for (var index = 0; index < result2.Count; index++)
             {
-                ends.TryGetByName(result2[index].Rel, out IWorkItemLinkTypeEnd? end);
+                var end = FindLinkTypeEnd(ends, result2[index].Rel);
                 // end can be null if the link type is not found - WorkItemLinkInfo constructor accepts nullable
                 retval.Add(_workItemStore.CreateLinkInfo(result2[index].Source?.Id ?? 0, result2[index].Target?.Id ?? 0, new Lazy<IWorkItemLinkTypeEnd?>(() => end)));
             }
@@ -253,7 +265,7 @@ namespace Qwiq.Client.Rest
                 // REVIEW: Closure allocation: workItemLink + ends outer closure
                 IWorkItemLinkTypeEnd? EndValueFactory()
                 {
-                    return ends.Value.TryGetByName(t.Rel, out IWorkItemLinkTypeEnd? end) ? end : null;
+                    return FindLinkTypeEnd(ends.Value, t.Rel);
                 }
 
                 var ltEnd = new Lazy<IWorkItemLinkTypeEnd?>(EndValueFactory);

@@ -41,8 +41,7 @@ var workItem = store.Query(1);
 ## Differences on `net10.0`
 
 - The server evaluates the work item rules. `Validate()` and `IsValid()` send a request.
-- A change to one field does not change the dependent fields immediately. Call `ApplyRules()` to get their values before you save.
-- Dates are in UTC. The SOAP client returns local time.
+- When you read a field that depends on a changed field, the client asks the server for its new value. If the rules reject the change, the field keeps its old value. Call `ApplyRules()` to get all values that the rules set.
 - The REST API does not give link type IDs. Only the `Hierarchy`, `Dependency`, and `Related` link types keep their IDs. For all other types, which include `Duplicate` and `TestedBy`, `WorkItemLinkTypeEnd.Id`, `WorkItemLinkInfo.Id`, and `LinkTypeId()` throw `NotSupportedException`. Use `ImmutableName` to compare link types.
 
 ## Migrate to Qwiq.Client.Rest

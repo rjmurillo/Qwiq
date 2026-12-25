@@ -15,6 +15,8 @@ namespace Qwiq.Client.Rest
     {
         private readonly Action? _changed;
         private readonly List<Entry> _entries;
+        private readonly Func<string, string?, IHyperlink>? _hyperlinkFunc;
+        private readonly Func<string, IWorkItemLinkType> _linkFunc;
         private readonly Func<int>? _ownerId;
         private readonly List<Entry> _removed = new List<Entry>();
 
@@ -33,6 +35,8 @@ namespace Qwiq.Client.Rest
             ArgumentNullException.ThrowIfNull(linkFunc);
 
             _entries = ReadEntries(relations, linkFunc, hyperlinkFunc);
+            _linkFunc = linkFunc;
+            _hyperlinkFunc = hyperlinkFunc;
             _ownerId = ownerId;
             _changed = changed;
         }
@@ -119,6 +123,16 @@ namespace Qwiq.Client.Rest
             if (entry.IsSaved) _removed.Add(entry);
             _changed?.Invoke();
             return true;
+        }
+
+        /// <summary>
+        /// Discards the local changes and shows the relations of the server. A caller can keep the collection after a save.
+        /// </summary>
+        internal void Refresh(IList<WorkItemRelation>? relations)
+        {
+            _removed.Clear();
+            _entries.Clear();
+            _entries.AddRange(ReadEntries(relations, _linkFunc, _hyperlinkFunc));
         }
 
         internal static IReadOnlyList<ILink> ReadLinks(

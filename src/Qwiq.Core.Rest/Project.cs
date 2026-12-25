@@ -8,6 +8,9 @@ namespace Qwiq.Client.Rest
 {
     internal class Project : Qwiq.Project
     {
+        private readonly Lazy<WorkItemClassificationNode> _areaRoot;
+        private readonly Lazy<WorkItemClassificationNode> _iterationRoot;
+
         internal Project(TeamProjectReference project, WorkItemStore store)
             : base(
                 project.Id,
@@ -43,6 +46,18 @@ namespace Qwiq.Client.Rest
                 })
             )
         {
+            _areaRoot = new Lazy<WorkItemClassificationNode>(() => ReadRoot(TreeStructureGroup.Areas));
+            _iterationRoot = new Lazy<WorkItemClassificationNode>(() => ReadRoot(TreeStructureGroup.Iterations));
+
+            WorkItemClassificationNode ReadRoot(TreeStructureGroup group)
+            {
+                return store.NativeWorkItemStore!.Value.GetClassificationNodeAsync(project.Name, group).GetAwaiter().GetResult();
+            }
         }
+
+        /// <summary>
+        /// Gets the node of the project itself. The public node collections do not have this node, the same as in the SOAP client.
+        /// </summary>
+        internal WorkItemClassificationNode GetRootNode(bool isArea) => (isArea ? _areaRoot : _iterationRoot).Value;
     }
 }

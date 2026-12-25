@@ -90,6 +90,17 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void A_related_link_from_a_query_has_the_ID_of_its_type(bool lazy)
+        {
+            Store!.Configuration.LazyLoadingEnabled = lazy;
+            Stub.AnswerLinkQuery((5, 4, "System.LinkTypes.Related"));
+
+            Store!.QueryLinks("SELECT [System.Id] FROM WorkItemLinks").Single().ShouldBeOfType<Client.Soap.WorkItemLinkInfo>().Id.ShouldBe(1);
+        }
+
+        [TestMethod]
         public void A_link_has_the_ID_of_its_type()
         {
             var end = new Client.Soap.WorkItemLinkTypeEnd("System.LinkTypes.Hierarchy-Forward", "Child", 2);

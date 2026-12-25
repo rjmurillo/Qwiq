@@ -144,6 +144,24 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void The_area_of_the_project_itself_has_an_ID_and_a_path()
+        {
+            Stub.Latest(Stub.ItemJson(3, "Active", areaId: 13, areaPath: @"WIT\\Web"));
+            Stub.BatchOf(Stub.ItemJson(3, "Active", areaId: 13, areaPath: @"WIT\\Web"));
+            var item = Store!.Query(5)!;
+            item.AreaId.ShouldBe(13);
+
+            item.AreaPath = "WIT";
+            item.AreaId.ShouldBe(12);
+
+            item.Reset();
+            item.AreaId = 12;
+            item.AreaPath.ShouldBe("WIT");
+
+            Store!.Projects["WIT"].AreaRootNodes.Select(n => n.Name).ShouldBe([@"WIT\Web"]);
+        }
+
+        [TestMethod]
         public void Required_fields_come_from_the_work_item_type()
         {
             Item.Fields[CoreFieldRefNames.Title].IsRequired.ShouldBeTrue();
@@ -223,6 +241,21 @@ namespace Qwiq.WireMock
             Item.Fields[CoreFieldRefNames.Reason].IsChangedByUser.ShouldBeFalse();
             Stub.Changes.Count.ShouldBe(1);
             Stub.Saves.ShouldBeEmpty();
+        }
+
+        [TestMethod]
+        public void A_field_that_a_rule_clears_has_no_value()
+        {
+            // The response does not have a field without a value
+            Stub.AnswerNext(200, Stub.ItemJson(3, "Resolved", severity: null));
+            Item["Microsoft.VSTS.Common.Severity"].ShouldBe("3 - Medium");
+            Item.State = "Resolved";
+            Item.ApplyRules();
+
+            Item["Microsoft.VSTS.Common.Severity"].ShouldBeNull();
+            Item.Fields["Microsoft.VSTS.Common.Severity"].IsDirty.ShouldBeTrue();
+            Item.Fields["Microsoft.VSTS.Common.Severity"].IsChangedByUser.ShouldBeFalse();
+            Item[CoreFieldRefNames.ChangedDate].ShouldNotBeNull();
         }
 
         [TestMethod]
@@ -340,6 +373,58 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void A_caller_can_keep_the_links_and_attachments_after_a_save()
+        {
+            var links = Item.Links;
+            var attachment = Item.Attachments.Single();
+            links.Add(Item.CreateHyperlink("https://example.com/first"));
+            attachment.Comment = "First";
+            Item.Save();
+            Item.IsDirty.ShouldBeFalse();
+
+            links.Add(Item.CreateHyperlink("https://example.com/second"));
+            attachment.Comment = "Second";
+            Item.IsDirty.ShouldBeTrue();
+            Item.Save();
+
+            Stub.Saves.Count.ShouldBe(2);
+            Stub.Saves[1].Operations.ShouldBe(
+            [
+                "test /rev 4",
+                "add /relations/2/attributes/comment \"Second\"",
+                "add /relations/- {\"rel\":\"Hyperlink\",\"url\":\"https://example.com/second\",\"attributes\":{}}"
+            ]);
+        }
+
+        [TestMethod]
+        public void A_caller_can_keep_the_links_and_attachments_after_a_reset()
+        {
+            var links = Item.Links;
+            var attachment = Item.Attachments.Single();
+            links.Clear();
+            attachment.Comment = "First";
+
+            Item.Reset();
+            links.Count.ShouldBe(5);
+            attachment.Comment.ShouldBeEmpty();
+
+            attachment.Comment = "Second";
+            Item.IsDirty.ShouldBeTrue();
+        }
+
+        [TestMethod]
+        public void An_attachment_that_the_work_item_lost_rejects_a_change()
+        {
+            var attachment = Item.Attachments.Single();
+            Stub.AnswerNext(200, Stub.ItemJson(4, "Active", relations: string.Empty));
+            Item.Title = "Changed";
+            Item.Save();
+
+            Item.Attachments.ShouldBeEmpty();
+            Should.Throw<InvalidOperationException>(() => attachment.Comment = "Lost");
+        }
+
+        [TestMethod]
         public void A_link_cannot_be_added_two_times_or_to_the_same_work_item()
         {
             Should.Throw<InvalidOperationException>(() => Item.Links.Add(Item.CreateRelatedLink(4)));
@@ -417,6 +502,57 @@ namespace Qwiq.WireMock
             conflict.LocalValue.ShouldBe("Mine");
             conflict.ServerValue.ShouldBe("Theirs");
             Stub.Saves.Count.ShouldBe(1);
+        }
+
+        [TestMethod]
+        public void A_save_after_a_reported_conflict_keeps_the_local_value()
+        {
+            // The SOAP client also moves to the latest revision before it reports the conflict
+            Stub.AnswerNextWithConflict();
+            Stub.Latest(Stub.ItemJson(5, "Active", title: "Theirs"));
+            Item.Title = "Mine";
+            Should.Throw<InvalidOperationException>(() => Item.Save(SaveFlags.MergeAll));
+
+            Item.Rev.ShouldBe(5);
+            Item.Title.ShouldBe("Mine");
+            Item.Fields[CoreFieldRefNames.Title].OriginalValue.ShouldBe("Theirs");
+
+            Item.Save();
+            Stub.Saves[1].Operations.ShouldBe(["test /rev 5", "add /fields/System.Title \"Mine\""]);
+        }
+
+        [TestMethod]
+        public void MergeAll_keeps_link_and_attachment_changes()
+        {
+            var links = Item.Links;
+            var attachment = Item.Attachments.Single();
+            Stub.AnswerNextWithConflict();
+            Stub.Latest(Stub.ItemJson(5, "Resolved"));
+            links.Remove(Item.CreateRelatedLink(4)).ShouldBeTrue();
+            links.Add(Item.CreateRelatedLink(6));
+            attachment.Comment = "A cat";
+
+            Item.Save(SaveFlags.MergeAll);
+
+            Stub.Saves[1].Operations.ShouldBe(
+            [
+                "test /rev 5",
+                "add /relations/2/attributes/comment \"A cat\"",
+                "remove /relations/0",
+                $"add /relations/- {{\"rel\":\"System.LinkTypes.Related\",\"url\":\"{BaseUrl}/_apis/wit/workItems/6\",\"attributes\":{{}}}}"
+            ]);
+        }
+
+        [TestMethod]
+        public void MergeAll_reports_a_conflict_when_the_merged_work_item_breaks_a_rule()
+        {
+            Stub.AnswerNextWithConflict();
+            Stub.AnswerNextWithRuleErrors((CoreFieldRefNames.Title, "invalidNotOldValue"));
+            Stub.Latest(Stub.ItemJson(5, "Resolved"));
+            Item.Title = "Changed";
+
+            Should.Throw<InvalidOperationException>(() => Item.Save(SaveFlags.MergeAll)).GetType().Name.ShouldBe("ItemAlreadyUpdatedOnServerException");
+            Item.IsValid().ShouldBeFalse();
         }
 
         [TestMethod]
@@ -499,6 +635,21 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void A_cleared_default_value_is_sent_when_the_work_item_is_created()
+        {
+            _new.Title = "First";
+            _new["Microsoft.VSTS.Common.Priority"] = null;
+            _new.IsValid().ShouldBeTrue();
+            _new.Save();
+
+            Stub.Changes.Count.ShouldBe(2);
+            foreach (var change in Stub.Changes)
+            {
+                change.Operations.ShouldBe(["add /fields/System.Title \"First\"", "add /fields/Microsoft.VSTS.Common.Priority \"\""]);
+            }
+        }
+
+        [TestMethod]
         public void A_copy_has_the_values_and_links_but_not_the_state_and_children()
         {
             var copy = Item.Copy();
@@ -574,7 +725,8 @@ namespace Qwiq.WireMock
             attachment.Extension.ShouldBe(".jpg");
             attachment.Length.ShouldBe(71195);
             attachment.IsSaved.ShouldBeTrue();
-            attachment.AttachedTime.ShouldBe(new DateTime(2025, 12, 5, 1, 50, 27, 873, DateTimeKind.Utc).ToLocalTime());
+            attachment.AttachedTime.ShouldBe(new DateTime(2025, 12, 5, 1, 50, 27, 873, DateTimeKind.Utc));
+            attachment.AttachedTime.Kind.ShouldBe(DateTimeKind.Utc);
             attachment.Uri.AbsolutePath.ShouldEndWith("26c3ffa2-f7d9-4b53-971d-28cf15d4b1ab");
         }
     }
@@ -637,6 +789,19 @@ namespace Qwiq.WireMock
         {
             _ = Store!.Query("SELECT [System.Id] FROM WorkItems WHERE [System.ChangedDate] > '2025-12-05'", dayPrecision).Count;
             Stub.Changes.Single().Url.ShouldContain(expected, Case.Insensitive);
+        }
+
+        [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void A_link_query_gives_the_type_of_each_link(bool lazy)
+        {
+            Store!.Configuration.LazyLoadingEnabled = lazy;
+            Stub.AnswerLinkQuery((0, 5, null), (5, 4, "System.LinkTypes.Related"), (5, 7, "System.LinkTypes.Hierarchy-Forward"));
+
+            var links = Store!.QueryLinks("SELECT [System.Id] FROM WorkItemLinks WHERE [Source].[System.Id] = 5 MODE (MustContain)").ToList();
+
+            links.Select(l => l.LinkType?.ImmutableName).ShouldBe([null, "System.LinkTypes.Related-Forward", "System.LinkTypes.Hierarchy-Forward"]);
         }
 
         [TestMethod]

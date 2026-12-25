@@ -161,12 +161,24 @@ namespace Qwiq.WireMock
             "typeKey":"{{typeKey}}","errorCode":600171,"eventId":3200}
             """);
 
+        internal void AnswerLinkQuery(params (int Source, int Target, string? Relation)[] links)
+        {
+            var relations = string.Join(",", links.Select(l => l.Relation == null
+                ? $$$"""{"rel":null,"source":null,"target":{"id":{{{l.Target}}},"url":"{{{_server.Url}}}/_apis/wit/workItems/{{{l.Target}}}"}}"""
+                : $$$"""{"rel":"{{{l.Relation}}}","source":{"id":{{{l.Source}}},"url":"{{{_server.Url}}}/_apis/wit/workItems/{{{l.Source}}}"},"target":{"id":{{{l.Target}}},"url":"{{{_server.Url}}}/_apis/wit/workItems/{{{l.Target}}}"}}"""));
+            _server.Given(Request.Create().WithPath(p => p.EndsWith("/_apis/wit/wiql", StringComparison.OrdinalIgnoreCase)).UsingPost())
+                   .AtPriority(-20)
+                   .RespondWith(Json($$$"""
+                       {"queryType":"oneHop","queryResultType":"workItemLink","asOf":"2026-12-25T00:00:00Z","columns":[],"workItemRelations":[{{{relations}}}]}
+                       """));
+        }
+
         internal void Latest(string item) => Get("/_apis/wit/workItems/5", item);
 
         internal void BatchOf(params string[] items) => Get("/_apis/wit/workItems", List(items));
 
         /// <summary>Creates work item 5. By default it has a related link, a hyperlink, an attachment, an artifact link, a parent, and a child.</summary>
-        internal string ItemJson(int rev, string state, string title = "First", string? severity = "3 - Medium", string? relations = null, string reason = "New")
+        internal string ItemJson(int rev, string state, string title = "First", string? severity = "3 - Medium", string? relations = null, string reason = "New", int areaId = 12, string areaPath = "WIT")
         {
             var baseUrl = _server.Url!;
             relations ??= $$$"""
@@ -180,7 +192,7 @@ namespace Qwiq.WireMock
             var severityJson = severity == null ? string.Empty : $"\"Microsoft.VSTS.Common.Severity\":\"{severity}\",";
             const string Person = """{"displayName":"Ada Example","uniqueName":"ada@example.com","id":"9d6ac35f-9834-46a4-aa39-f786fef3a204"}""";
             return $$$"""
-                {"id":5,"rev":{{{rev}}},"fields":{"System.Id":5,"System.Rev":{{{rev}}},"System.TeamProject":"WIT","System.WorkItemType":"Bug","System.AreaId":12,"System.AreaPath":"WIT",
+                {"id":5,"rev":{{{rev}}},"fields":{"System.Id":5,"System.Rev":{{{rev}}},"System.TeamProject":"WIT","System.WorkItemType":"Bug","System.AreaId":{{{areaId}}},"System.AreaPath":"{{{areaPath}}}",
                 "System.IterationPath":"WIT","System.State":"{{{state}}}","System.Reason":"{{{reason}}}","System.Title":"{{{title}}}","System.CreatedDate":"2025-12-04T22:00:16.113Z",
                 "System.ChangedDate":"2025-12-05T01:50:27.873Z",{{{severityJson}}}"Microsoft.VSTS.Common.Priority":2,
                 "System.ChangedBy":{{{Person}}},"System.AuthorizedAs":{{{Person}}},"System.CreatedBy":{{{Person}}}

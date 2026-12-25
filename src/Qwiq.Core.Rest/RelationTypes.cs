@@ -35,12 +35,7 @@ namespace Qwiq.Client.Rest
             return Convert.ToInt64(value, CultureInfo.InvariantCulture);
         }
 
-        internal static DateTime GetLocalDateTime(IDictionary<string, object>? attributes, string name)
-        {
-            return ToLocal(GetUtcDateTime(attributes, name));
-        }
-
-        /// <summary>Converts a date from the server to local time, as the SOAP client does.</summary>
+        /// <summary>Converts the date in a field to local time, as the SOAP client does. The dates of an attachment stay in UTC.</summary>
         /// <remarks>The first and the last date mean "no date", so they do not change.</remarks>
         internal static DateTime ToLocal(DateTime value)
         {

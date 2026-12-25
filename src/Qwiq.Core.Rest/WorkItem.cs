@@ -260,14 +260,19 @@ namespace Qwiq.Client.Rest
             var result = RunServerValidation();
             if (result == null) return;
 
-            foreach (var field in result.Fields)
+            // The response does not have a field that a rule cleared, so compare the fields of both
+            EnsureAllFields();
+            foreach (var name in result.Fields.Keys.Union(_item.Fields.Keys, StringComparer.OrdinalIgnoreCase).ToList())
             {
-                var isChangedBy = string.Equals(field.Key, CoreFieldRefNames.ChangedBy, StringComparison.OrdinalIgnoreCase);
-                if (isChangedBy ? doNotUpdateChangedBy : IsReadOnlyField(field.Key) && !DependsOnChange(field.Key)) continue;
-                if (_changes.ContainsKey(field.Key) || IsHistory(field.Key)) continue;
+                var isChangedBy = string.Equals(name, CoreFieldRefNames.ChangedBy, StringComparison.OrdinalIgnoreCase);
+                if (isChangedBy ? doNotUpdateChangedBy : IsReadOnlyField(name) && !DependsOnChange(name)) continue;
+                if (_changes.ContainsKey(name) || IsHistory(name)) continue;
 
-                var value = ReadValue(result, field.Key);
-                if (!AreEqual(value, GetOriginalValue(field.Key))) _ruleValues[field.Key] = value;
+                // The server sets this date when it saves, so the response of a validation does not have it
+                if (string.Equals(name, CoreFieldRefNames.ChangedDate, StringComparison.OrdinalIgnoreCase)) continue;
+
+                var value = ReadValue(result, name);
+                if (!AreEqual(value, GetOriginalValue(name))) _ruleValues[name] = value;
             }
         }
 
@@ -292,9 +297,8 @@ namespace Qwiq.Client.Rest
             var copy = Store.CreateWorkItem(targetType, projectName);
             var isSameProject = string.Equals(projectName, ProjectName, StringComparison.OrdinalIgnoreCase);
 
-            foreach (var definition in targetType.FieldDefinitions)
+            foreach (var name in targetType.FieldDefinitions.Select(d => d.ReferenceName))
             {
-                var name = definition.ReferenceName;
                 if (NotCloneableFields.Contains(name) || IsReadOnlyField(name)) continue;
                 if (!isSameProject && NodeFieldPairs.ContainsKey(name)) continue;
                 if (!Type.FieldDefinitions.Contains(name)) continue;
@@ -398,6 +402,9 @@ namespace Qwiq.Client.Rest
                 catch (VssServiceException ex) when (TryReadFieldErrors(ex, out var errors))
                 {
                     _invalidFields = errors;
+
+                    // The SOAP client reports the conflict when the merged work item breaks a rule
+                    if (attempt > 1) throw new ItemAlreadyUpdatedOnServerException(ConflictMessage(), Array.Empty<IFieldConflict>(), ex);
                     throw new ValidationException(ex.Message, ex);
                 }
                 catch (VssServiceException ex) when (IsRejection(ex))
@@ -638,8 +645,9 @@ namespace Qwiq.Client.Rest
             foreach (var change in _changes)
             {
                 var path = "/fields/" + change.Key;
-                if (!IsEmpty(change.Value)) Append(Operation.Add, path, change.Value);
-                else if (!IsNew) Append(Operation.Add, path, string.Empty);
+
+                // An empty text clears the field. Without it, the server gives a new work item the default value.
+                Append(Operation.Add, path, IsEmpty(change.Value) ? string.Empty : change.Value);
             }
 
             // The server rejects an empty patch, so send a default value for a new work item without changes
@@ -737,14 +745,18 @@ namespace Qwiq.Client.Rest
                    && _changes.Keys.Any(changed => !string.Equals(changed, name, StringComparison.OrdinalIgnoreCase) && type.GetDependentFields(changed).Contains(name, StringComparer.OrdinalIgnoreCase));
         }
 
-        private void DiscardChanges()
+        private void ClearFieldChanges()
         {
             _changes.Clear();
             _ruleValues.Clear();
             _rulesApplied = false;
-            _links = null;
-            _attachments = null;
             ClearValidation();
+        }
+
+        private void DiscardChanges()
+        {
+            ClearFieldChanges();
+            RefreshRelations();
         }
 
         private void EnsureAllFields()
@@ -779,14 +791,18 @@ namespace Qwiq.Client.Rest
             var project = _store.Projects[ProjectName];
             var nodes = isArea ? project.AreaRootNodes : project.IterationRootNodes;
 
+            // The collections do not have the node of the project itself
             if (pairValue is string path)
             {
                 var byPath = nodes.FirstOrDefault(n => string.Equals(n.Name, path, StringComparison.OrdinalIgnoreCase));
-                return byPath?.Id;
+                if (byPath != null) return byPath.Id;
+                return string.Equals(path, ProjectName, StringComparison.OrdinalIgnoreCase) ? (project as Project)?.GetRootNode(isArea).Id : null;
             }
 
             var id = Convert.ToInt32(pairValue, CultureInfo.InvariantCulture);
-            return nodes.FirstOrDefault(n => n.Id == id)?.Name;
+            var byId = nodes.FirstOrDefault(n => n.Id == id);
+            if (byId != null) return byId.Name;
+            return (project as Project)?.GetRootNode(isArea) is { } root && root.Id == id ? root.Name : null;
         }
 
         private Dictionary<string, ValidationState> GetInvalidFields()
@@ -805,10 +821,9 @@ namespace Qwiq.Client.Rest
         private Dictionary<string, ValidationState> GetLocalErrors()
         {
             var errors = new Dictionary<string, ValidationState>(StringComparer.OrdinalIgnoreCase);
-            foreach (var change in _changes)
+            foreach (var change in _changes.Where(c => c.Value is string && !IsEmpty(c.Value)))
             {
-                if (!(change.Value is string text) || text.Length == 0) continue;
-
+                var text = (string)change.Value!;
                 switch (FindField(change.Key)?.Type)
                 {
                     case FieldType.Integer:
@@ -871,11 +886,10 @@ namespace Qwiq.Client.Rest
             }
 
             var conflicts = new List<IFieldConflict>();
-            foreach (var change in _changes.ToList())
-            {
-                // A comment is added to the history. It does not replace a value.
-                if (IsHistory(change.Key)) continue;
 
+            // A comment is added to the history. It does not replace a value.
+            foreach (var change in _changes.Where(c => !IsHistory(c.Key)).ToList())
+            {
                 var serverValue = ReadValue(latest, change.Key);
                 var baselineValue = ReadValue(baseline, change.Key);
                 if (AreEqual(change.Value, serverValue)) _changes.Remove(change.Key);
@@ -885,12 +899,15 @@ namespace Qwiq.Client.Rest
                 }
             }
 
-            var links = _links;
-            var attachments = _attachments;
+            // Copy the changes first, because the collections show the latest revision after SetServerItem
+            var removedLinks = _links?.Removed.ToList();
+            var addedLinks = _links?.Added.ToList();
+            var attachments = _attachments?.Where(a => !a.IsSaved || a.IsCommentDirty).Select(a => (Attachment: a, a.Comment)).ToList();
             _ruleValues.Clear();
+            _rulesApplied = false;
             ClearValidation();
             SetServerItem(latest);
-            RebaseLinks(links);
+            RebaseLinks(removedLinks, addedLinks);
             RebaseAttachments(attachments);
 
             if (conflicts.Count > 0) throw new ItemAlreadyUpdatedOnServerException(ConflictMessage(), conflicts, conflict);
@@ -932,26 +949,55 @@ namespace Qwiq.Client.Rest
             return revisions;
         }
 
-        private void RebaseAttachments(List<Attachment>? previous)
+        /// <remarks>
+        /// The SOAP client also writes a changed comment over the comment of another user, and ignores it when the attachment is gone.
+        /// </remarks>
+        private void RebaseAttachments(List<(Attachment Attachment, string Comment)>? changed)
         {
-            if (previous == null) return;
+            if (changed == null) return;
 
-            foreach (var attachment in previous)
+            foreach (var (attachment, comment) in changed)
             {
                 if (!attachment.IsSaved) AttachmentList.Add(attachment);
-                else if (attachment.IsCommentDirty) AttachmentList.Find(a => a.Uri == attachment.Uri)?.RestoreComment(attachment.Comment);
+                else if (!AttachmentList.Contains(attachment)) continue;
+
+                attachment.RestoreComment(comment);
             }
         }
 
-        private void RebaseLinks(LinkCollection? previous)
+        private void RebaseLinks(List<ILink>? removed, List<ILink>? added)
         {
-            if (previous == null || !previous.IsDirty) return;
+            if (removed == null || added == null) return;
 
-            foreach (var link in previous.Removed) LinkList.Remove(link);
-            foreach (var link in previous.Added)
+            foreach (var link in removed) LinkList.Remove(link);
+            foreach (var link in added.Where(link => !LinkList.Contains(link))) LinkList.Add(link);
+        }
+
+        /// <summary>
+        /// Updates the links and attachments in place, because a caller can keep them after a save, as with the SOAP client.
+        /// </summary>
+        private void RefreshRelations()
+        {
+            _links?.Refresh(_item.Relations);
+            if (_attachments == null) return;
+
+            var previous = _attachments.ToList();
+            _attachments.Clear();
+            foreach (var latest in ReadAttachments(_item.Relations, ClearValidation))
             {
-                if (!LinkList.Contains(link)) LinkList.Add(link);
+                var known = previous.Find(a => a.Uri == latest.Uri);
+                if (known == null)
+                {
+                    _attachments.Add(latest);
+                    continue;
+                }
+
+                previous.Remove(known);
+                known.Refresh(latest.Relation, latest.Index);
+                _attachments.Add(known);
             }
+
+            foreach (var attachment in previous) attachment.Detach();
         }
 
         /// <summary>
@@ -1006,14 +1052,13 @@ namespace Qwiq.Client.Rest
             _url = item.Url;
             _loadedFields = null;
             _relationsLoaded = true;
-            _links = null;
-            _attachments = null;
             _revisions = null;
+            RefreshRelations();
         }
 
         private void TakeServerItem(ServerWorkItem item)
         {
-            DiscardChanges();
+            ClearFieldChanges();
             SetServerItem(item);
         }
 
