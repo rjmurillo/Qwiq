@@ -11,7 +11,6 @@ namespace Qwiq.Client.Rest
 {
     internal class WorkItemStore : IWorkItemStore
     {
-        private const int MinimumSqlYear = 1753;
 
         private static readonly Regex ImmutableLinkTypeNameRegex =
                 new Regex("(?<LinkTypeReferenceName>.*)-(?<Direction>.*)", RegexOptions.Singleline | RegexOptions.Compiled);
@@ -125,8 +124,7 @@ namespace Qwiq.Client.Rest
             item.Fields[CoreFieldRefNames.TeamProject] = projectName;
             item.Fields[CoreFieldRefNames.WorkItemType] = type.Name;
 
-            // The server uses the minimum date of SQL Server for a date that has no value
-            var emptyDates = item.Fields.Where(f => f.Value is DateTime date && date.Year <= MinimumSqlYear).Select(f => f.Key).ToList();
+            var emptyDates = item.Fields.Where(f => RelationTypes.IsEmptyDate(f.Value)).Select(f => f.Key).ToList();
             foreach (var name in emptyDates) item.Fields.Remove(name);
 
             return new WorkItem(item, type, name => WorkItemLinkTypes[name], this);

@@ -268,8 +268,9 @@ namespace Qwiq.Client.Rest
                 if (isChangedBy ? doNotUpdateChangedBy : IsReadOnlyField(name) && !DependsOnChange(name)) continue;
                 if (_changes.ContainsKey(name) || IsHistory(name)) continue;
 
-                // The server sets this date when it saves, so the response of a validation does not have it
+                // The server sets these dates when it saves. Until then a field keeps its value, as with the SOAP client.
                 if (string.Equals(name, CoreFieldRefNames.ChangedDate, StringComparison.OrdinalIgnoreCase)) continue;
+                if (result.Fields.TryGetValue(name, out var serverValue) && RelationTypes.IsEmptyDate(serverValue)) continue;
 
                 var value = ReadValue(result, name);
                 if (!AreEqual(value, GetOriginalValue(name))) _ruleValues[name] = value;

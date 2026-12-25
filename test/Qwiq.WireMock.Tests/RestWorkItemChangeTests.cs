@@ -259,6 +259,18 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void A_date_that_the_server_sets_on_save_has_no_value_before()
+        {
+            const string Priority = "\"Microsoft.VSTS.Common.Priority\":2";
+            var response = Stub.ItemJson(3, "Closed", reason: "Fixed");
+            Stub.AnswerNext(200, response.Replace(Priority, Priority + ",\"Microsoft.VSTS.Common.ClosedDate\":\"1753-01-01T00:00:00Z\"", StringComparison.Ordinal));
+            Item.State = "Closed";
+
+            Item["Microsoft.VSTS.Common.ClosedDate"].ShouldBeNull();
+            Item[CoreFieldRefNames.Reason].ShouldBe("Fixed");
+        }
+
+        [TestMethod]
         public void A_dependent_field_keeps_its_value_when_the_rules_reject_the_change()
         {
             Stub.AnswerNextWithRuleErrors((CoreFieldRefNames.State, "invalidListValue"));
