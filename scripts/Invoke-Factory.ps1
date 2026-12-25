@@ -75,9 +75,9 @@ function Invoke-Check {
             if (-not ($settings["enabledPlugins"] -and $settings["enabledPlugins"][$plugin] -eq $true)) {
                 $problems += "${file}: $plugin is not enabled"
             }
-            $repo = $settings.extraKnownMarketplaces.$marketplace.source.repo
-            if ($repo -cne $marketplaceRepos[$marketplace]) {
-                $problems += "${file}: marketplace $marketplace must use $($marketplaceRepos[$marketplace]) (found: '$repo')"
+            $source = $settings.extraKnownMarketplaces.$marketplace.source
+            if ($source.source -cne "github" -or $source.repo -cne $marketplaceRepos[$marketplace]) {
+                $problems += "${file}: marketplace $marketplace must use GitHub repository $($marketplaceRepos[$marketplace])"
             }
         }
     }
