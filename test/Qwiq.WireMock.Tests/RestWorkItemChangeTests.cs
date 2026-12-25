@@ -194,6 +194,50 @@ namespace Qwiq.WireMock
         }
 
         [TestMethod]
+        public void A_value_gets_the_type_of_the_field_and_no_spaces_around_it()
+        {
+            Item.Title = "  First ";
+            Item.IsDirty.ShouldBeFalse();
+
+            Item.Title = "   ";
+            Item[CoreFieldRefNames.Title].ShouldBe(string.Empty);
+
+            Item[CoreFieldRefNames.Title] = 7;
+            Item[CoreFieldRefNames.Title].ShouldBe("7");
+
+            Item["Microsoft.VSTS.Common.Priority"] = 3L;
+            Item["Microsoft.VSTS.Common.Priority"].ShouldBeOfType<int>().ShouldBe(3);
+        }
+
+        [TestMethod]
+        public void An_empty_text_is_not_a_number()
+        {
+            Item["Microsoft.VSTS.Common.Priority"] = string.Empty;
+            Item.Validate().Single().ValidationState.ShouldBe(ValidationState.InvalidType);
+        }
+
+        [TestMethod]
+        [DataRow(0x0001)]
+        [DataRow(0xD800)]
+        public void A_title_with_a_character_that_is_not_permitted_is_not_valid(int character)
+        {
+            Item.Title = "a" + (char)character + "b";
+            Item.Validate().Single().ValidationState.ShouldBe(ValidationState.InvalidCharacters);
+            Stub.Changes.ShouldBeEmpty();
+        }
+
+        [TestMethod]
+        public void A_date_that_the_server_cannot_store_is_not_valid()
+        {
+            Item["Microsoft.VSTS.Common.ClosedDate"] = new DateTime(1700, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            Item.Validate().Single().ValidationState.ShouldBe(ValidationState.InvalidDate);
+
+            Item["Microsoft.VSTS.Common.ClosedDate"] = "not a date";
+            Item.Validate().Single().ValidationState.ShouldBe(ValidationState.InvalidType);
+            Stub.Changes.ShouldBeEmpty();
+        }
+
+        [TestMethod]
         public void A_text_field_without_a_value_is_an_empty_text()
         {
             Item["Microsoft.VSTS.TCM.ReproSteps"].ShouldBe(string.Empty);

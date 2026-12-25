@@ -519,7 +519,8 @@ namespace Qwiq.Client.Rest
 
             // A rule can set this field on the server, so send the value even when it is the original one
             var dependsOnChange = !_changes.ContainsKey(name) && DependsOnChange(name);
-            if (!dependsOnChange && !IsHistory(name) && AreEqual(value, GetValue(name))) return;
+            var hasWrongType = HasWrongType(name, value);
+            if (!dependsOnChange && !hasWrongType && !IsHistory(name) && AreEqual(value, GetValue(name))) return;
             if (IsReadOnlyField(name)) throw new ValidationException($"The field '{name}' is read-only.");
 
             // The SOAP client also rejects an ID without a node here. It reports a path without a node when it validates.
@@ -531,7 +532,7 @@ namespace Qwiq.Client.Rest
             // The path and the ID name the same node, so the last one that the caller sets wins
             if (NodeFieldPairs.TryGetValue(name, out var pair)) _changes.Remove(pair);
 
-            if (!dependsOnChange && (IsHistory(name) ? IsEmpty(value) : AreEqual(value, GetOriginalValue(name)))) _changes.Remove(name);
+            if (!dependsOnChange && !hasWrongType && (IsHistory(name) ? IsEmpty(value) : AreEqual(value, GetOriginalValue(name)))) _changes.Remove(name);
             else _changes[name] = value;
 
             // The rules can give other results for the new value
@@ -565,6 +566,50 @@ namespace Qwiq.Client.Rest
             }
 
             return $"{displayName} <{uniqueName}>";
+        }
+
+        private static Type? GetSystemType(FieldType? type)
+        {
+            switch (type)
+            {
+                case FieldType.Integer:
+                case FieldType.PicklistInteger:
+                    return typeof(int);
+
+                case FieldType.Double:
+                case FieldType.PicklistDouble:
+                    return typeof(double);
+
+                case FieldType.DateTime:
+                    return typeof(DateTime);
+
+                case FieldType.Boolean:
+                    return typeof(bool);
+
+                case FieldType.String:
+                case FieldType.PlainText:
+                case FieldType.Html:
+                case FieldType.History:
+                case FieldType.TreePath:
+                case FieldType.PicklistString:
+                    return typeof(string);
+
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>Applies the character rule of the SOAP client: no broken surrogate pairs, and no control characters in a short text.</summary>
+        private static bool HasValidCharacters(string text, bool isLongText)
+        {
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (char.IsSurrogatePair(text, i)) i++;
+                else if (char.IsSurrogate(text[i])) return false;
+                else if (!isLongText && char.IsControl(text[i]) && text[i] is not ('\r' or '\n' or '\t')) return false;
+            }
+
+            return true;
         }
 
         private static bool IsEmpty(object? value) => value == null || (value is string text && text.Length == 0);
@@ -725,31 +770,29 @@ namespace Qwiq.Client.Rest
         }
 
         /// <summary>Converts a value to the type of the field. A value that cannot be converted stays as it is and is not valid.</summary>
+        /// <remarks>The SOAP client also removes the spaces around a text, and shows a text that has only spaces as empty.</remarks>
         private object? ConvertValue(string name, object? value)
         {
-            if (IsEmpty(value)) return value;
-            if (value is DateTime dateTime) return ToUtc(dateTime);
+            if (value == null) return null;
+
+            var type = GetSystemType(FindField(name)?.Type);
+            if (type != null && value.GetType() != type)
+            {
+                try
+                {
+                    value = Convert.ChangeType(value, type, CultureInfo.CurrentCulture);
+                }
+                catch (Exception ex) when (ex is FormatException || ex is OverflowException || ex is InvalidCastException)
+                {
+                    return value;
+                }
+            }
+
+            if (value is DateTime date) return ToUtc(date);
             if (!(value is string text)) return value;
 
-            switch (FindField(name)?.Type)
-            {
-                case FieldType.Integer:
-                case FieldType.PicklistInteger:
-                    return int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var integer) ? integer : value;
-
-                case FieldType.Double:
-                case FieldType.PicklistDouble:
-                    return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var number) ? number : value;
-
-                case FieldType.DateTime:
-                    return DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var date) ? ToUtc(date) : value;
-
-                case FieldType.Boolean:
-                    return bool.TryParse(text, out var flag) ? flag : value;
-
-                default:
-                    return value;
-            }
+            text = text.Trim();
+            return text.Length == 0 ? null : text;
         }
 
         private int CountRelations(string name)
@@ -848,26 +891,17 @@ namespace Qwiq.Client.Rest
         private Dictionary<string, ValidationState> GetLocalErrors()
         {
             var errors = new Dictionary<string, ValidationState>(StringComparer.OrdinalIgnoreCase);
-            foreach (var change in _changes.Where(c => c.Value is string && !IsEmpty(c.Value)))
+            foreach (var change in _changes)
             {
-                var text = (string)change.Value!;
-                switch (FindField(change.Key)?.Type)
+                var type = FindField(change.Key)?.Type;
+
+                if (HasWrongType(change.Key, change.Value)) errors[change.Key] = ValidationState.InvalidType;
+                else if (change.Value is DateTime date && date.Year < RelationTypes.MinimumSqlYear) errors[change.Key] = ValidationState.InvalidDate;
+                else if (change.Value is string text)
                 {
-                    case FieldType.Integer:
-                    case FieldType.PicklistInteger:
-                    case FieldType.Double:
-                    case FieldType.PicklistDouble:
-                    case FieldType.Boolean:
-                        errors[change.Key] = ValidationState.InvalidType;
-                        break;
-
-                    case FieldType.DateTime:
-                        errors[change.Key] = ValidationState.InvalidDate;
-                        break;
-
-                    case FieldType.String:
-                        if (text.Length > MaximumStringLength) errors[change.Key] = ValidationState.InvalidTooLong;
-                        break;
+                    var isLongText = type is FieldType.PlainText or FieldType.Html or FieldType.History;
+                    if (!HasValidCharacters(text, isLongText)) errors[change.Key] = ValidationState.InvalidCharacters;
+                    else if (type == FieldType.String && text.Length > MaximumStringLength) errors[change.Key] = ValidationState.InvalidTooLong;
                 }
             }
 
@@ -888,10 +922,13 @@ namespace Qwiq.Client.Rest
                    && Store.IsOneToMany(linkType.ReferenceName);
         }
 
-        private bool IsTextField(string name)
+        private bool HasWrongType(string name, object? value)
         {
-            return FindField(name)?.Type is FieldType.String or FieldType.PlainText or FieldType.Html or FieldType.History or FieldType.TreePath or FieldType.PicklistString;
+            var type = GetSystemType(FindField(name)?.Type);
+            return value != null && type != null && value.GetType() != type;
         }
+
+        private bool IsTextField(string name) => GetSystemType(FindField(name)?.Type) == typeof(string);
 
         private bool IsReadOnlyField(string name) => ComputedFields.Contains(name) || (FindField(name)?.ReadOnly ?? false);
 

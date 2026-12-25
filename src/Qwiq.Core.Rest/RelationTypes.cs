@@ -9,7 +9,7 @@ namespace Qwiq.Client.Rest
     /// </summary>
     internal static class RelationTypes
     {
-        private const int MinimumSqlYear = 1753;
+        internal const int MinimumSqlYear = 1753;
         private const int NoEndYear = 9999;
 
         internal const string AttachedFile = "AttachedFile";
