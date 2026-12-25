@@ -26,10 +26,10 @@ namespace Qwiq.Client.Rest
                             for (var i = 0; i < wits.Count; i++)
                             {
                                 var wit = wits[i];
-                                wits2.Add(new WorkItemType(wit));
+                                wits2.Add(new WorkItemType(wit, store, project.Name));
                             }
 
-                            return new WorkItemTypeCollection(wits2);
+                            return store.CreateWorkItemTypeCollection(wits2);
                         }),
                 new Lazy<IWorkItemClassificationNodeCollection<int>>(() => WorkItemClassificationNodeCollectionBuilder.BuildAsync(store.NativeWorkItemStore!.Value.GetClassificationNodeAsync(project.Name, TreeStructureGroup.Areas, null, int.MaxValue)).GetAwaiter().GetResult()),
                 new Lazy<IWorkItemClassificationNodeCollection<int>>(() => WorkItemClassificationNodeCollectionBuilder.BuildAsync(store.NativeWorkItemStore!.Value.GetClassificationNodeAsync(project.Name, TreeStructureGroup.Iterations, null, int.MaxValue)).GetAwaiter().GetResult()),
