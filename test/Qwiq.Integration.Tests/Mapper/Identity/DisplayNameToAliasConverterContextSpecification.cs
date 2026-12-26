@@ -8,6 +8,9 @@ using Should;
 
 namespace Qwiq.Mapper.Identity
 {
+    /// <summary>
+    /// Base context for tests that convert display names to aliases with the SOAP identity service.
+    /// </summary>
     /// <exclude />
     public abstract class DisplayNameToAliasConverterContextSpecification : SoapIdentityManagementServiceContextSpecification
     {

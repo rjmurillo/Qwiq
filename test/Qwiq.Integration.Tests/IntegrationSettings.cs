@@ -7,6 +7,9 @@ using System.Collections.Generic;
 
 namespace Qwiq
 {
+    /// <summary>
+    /// Settings that the integration tests share: credentials, domains, and project identifiers.
+    /// </summary>
     /// <exclude />
     public static class IntegrationSettings
     {

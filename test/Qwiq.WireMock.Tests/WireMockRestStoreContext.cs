@@ -76,10 +76,8 @@ namespace Qwiq.WireMock
                 throw new InvalidOperationException("Failed to create TPC proxy from VssConnection.");
             }
 
-            var internalTpc = (IInternalTeamProjectCollection)tpcProxy;
-
             return new Client.Rest.WorkItemStore(
-                () => internalTpc,
+                () => tpcProxy,
                 () => WorkItemTrackingClient,
                 QueryFactory.GetInstance);
         }
