@@ -181,7 +181,7 @@ namespace Qwiq.WorkItemStore.WorkItem
         {
             try
             {
-                var _ = _revision[null!];
+                _ = _revision[null!];
             }
             catch (ArgumentNullException ex)
             {
@@ -342,7 +342,7 @@ namespace Qwiq.WorkItemStore.WorkItem
         {
             try
             {
-                var _ = _revision.Attachments;
+                _ = _revision.Attachments;
             }
             catch (NotSupportedException ex)
             {
@@ -373,7 +373,7 @@ namespace Qwiq.WorkItemStore.WorkItem
         {
             try
             {
-                var _ = _revision.Links;
+                _ = _revision.Links;
             }
             catch (NotSupportedException ex)
             {
