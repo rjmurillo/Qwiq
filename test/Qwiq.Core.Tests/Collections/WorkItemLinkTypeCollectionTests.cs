@@ -127,7 +127,8 @@ namespace Qwiq.Collections
         [TestMethod]
         public void Then_Equals_object_with_non_collection_returns_false()
         {
-            _collection.Equals("not a collection").ShouldBeFalse();
+            object other = "not a collection";
+            _collection.Equals(other).ShouldBeFalse();
         }
     }
 

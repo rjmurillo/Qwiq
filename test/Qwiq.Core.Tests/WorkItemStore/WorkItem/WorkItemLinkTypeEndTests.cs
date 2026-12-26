@@ -180,7 +180,8 @@ namespace Qwiq.WorkItemStore.WorkItem
 
         public override void When()
         {
-            _result = _linkTypeEnd.Equals(_linkTypeEnd);
+            var sameReference = _linkTypeEnd;
+            _result = _linkTypeEnd.Equals(sameReference);
         }
 
         [TestMethod]

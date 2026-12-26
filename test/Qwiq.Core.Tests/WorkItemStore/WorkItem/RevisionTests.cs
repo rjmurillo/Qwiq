@@ -181,9 +181,9 @@ namespace Qwiq.WorkItemStore.WorkItem
         {
             try
             {
-                var _ = _revision[null!];
+                _ = _revision[null!];
             }
-            catch (Exception ex)
+            catch (ArgumentNullException ex)
             {
                 _exception = ex;
             }
@@ -313,7 +313,7 @@ namespace Qwiq.WorkItemStore.WorkItem
             {
                 _ = new Revision((IWorkItem)null!, 1);
             }
-            catch (Exception ex)
+            catch (ArgumentNullException ex)
             {
                 _exception = ex;
             }
@@ -342,9 +342,9 @@ namespace Qwiq.WorkItemStore.WorkItem
         {
             try
             {
-                var _ = _revision.Attachments;
+                _ = _revision.Attachments;
             }
-            catch (Exception ex)
+            catch (NotSupportedException ex)
             {
                 _exception = ex;
             }
@@ -373,9 +373,9 @@ namespace Qwiq.WorkItemStore.WorkItem
         {
             try
             {
-                var _ = _revision.Links;
+                _ = _revision.Links;
             }
-            catch (Exception ex)
+            catch (NotSupportedException ex)
             {
                 _exception = ex;
             }
@@ -406,7 +406,7 @@ namespace Qwiq.WorkItemStore.WorkItem
             {
                 _ = _revision.GetTagLine();
             }
-            catch (Exception ex)
+            catch (NotSupportedException ex)
             {
                 _exception = ex;
             }
@@ -439,7 +439,7 @@ namespace Qwiq.WorkItemStore.WorkItem
             {
                 ((IRevisionInternal)_revision).SetFieldValue(_fieldDefinition, "new value");
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 _exception = ex;
             }
@@ -470,7 +470,7 @@ namespace Qwiq.WorkItemStore.WorkItem
             {
                 ((IWorkItemCore)_revision)["System.Title"] = "new value";
             }
-            catch (Exception ex)
+            catch (NotSupportedException ex)
             {
                 _exception = ex;
             }

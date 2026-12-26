@@ -103,7 +103,7 @@ namespace Qwiq.Fields
             {
                 _field.Value = "New Value";
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 _exception = ex;
             }
@@ -160,7 +160,7 @@ namespace Qwiq.Fields
         {
             try
             {
-                var _ = _field.ValidationState;
+                _ = _field.ValidationState;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)
@@ -175,7 +175,7 @@ namespace Qwiq.Fields
             // IsValid depends on ValidationState which throws NotImplementedException
             try
             {
-                var _ = _field.IsValid;
+                _ = _field.IsValid;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)
@@ -189,7 +189,7 @@ namespace Qwiq.Fields
         {
             try
             {
-                var _ = _field.IsChangedByUser;
+                _ = _field.IsChangedByUser;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)
@@ -203,7 +203,7 @@ namespace Qwiq.Fields
         {
             try
             {
-                var _ = _field.IsDirty;
+                _ = _field.IsDirty;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)
@@ -217,7 +217,7 @@ namespace Qwiq.Fields
         {
             try
             {
-                var _ = _field.IsEditable;
+                _ = _field.IsEditable;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)
@@ -231,7 +231,7 @@ namespace Qwiq.Fields
         {
             try
             {
-                var _ = _field.IsRequired;
+                _ = _field.IsRequired;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)
@@ -245,7 +245,7 @@ namespace Qwiq.Fields
         {
             try
             {
-                var _ = _field.OriginalValue;
+                _ = _field.OriginalValue;
                 Assert.Fail("Expected NotImplementedException");
             }
             catch (NotImplementedException)

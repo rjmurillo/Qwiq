@@ -123,7 +123,7 @@ namespace Qwiq.Collections
         {
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
-                var _ = _fieldCollection[-1];
+                _ = _fieldCollection[-1];
             });
         }
 
@@ -132,7 +132,7 @@ namespace Qwiq.Collections
         {
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
-                var _ = _fieldCollection[_definitions.Count + 1];
+                _ = _fieldCollection[_definitions.Count + 1];
             });
         }
     }
@@ -158,7 +158,7 @@ namespace Qwiq.Collections
         {
             Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
-                var _ = _fieldCollection[null!];
+                _ = _fieldCollection[null!];
             });
         }
     }
@@ -492,7 +492,7 @@ namespace Qwiq.Collections
             });
             _fieldCollection = new MockFieldCollection(_workItem, wit.FieldDefinitions);
             // Access a field to populate the cache
-            var _ = _fieldCollection["Title"];
+            _ = _fieldCollection["Title"];
         }
 
         [TestMethod]
