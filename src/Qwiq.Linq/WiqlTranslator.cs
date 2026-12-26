@@ -45,7 +45,7 @@ namespace Qwiq.Linq
 
             query.UnderlyingQueryType = query.UnderlyingQueryType ?? TypeSystem.GetElementType(expression.Type);
 
-            // TODO: When the query has projections, enumerate them and build the list of fields
+            // Projections do not narrow the field list: every mapped field is selected.
             query.Select = new SelectFragment(FieldMapper.GetFieldNames(query.UnderlyingQueryType).ToList());
 
             var workItemTypeRestriction = FieldMapper.GetWorkItemType(query.UnderlyingQueryType).ToList();
