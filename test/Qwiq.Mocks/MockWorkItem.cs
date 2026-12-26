@@ -19,7 +19,7 @@ namespace Qwiq.Mocks
 
         private IEnumerable<IRevision>? _revisions;
 
-        private int _tempId;
+        private readonly int _tempId;
 
         public MockWorkItem(string workItemType, params IField[] fields)
             : this(new MockWorkItemType(workItemType ?? "Mock", CoreFieldDefinitions.All.Union(fields.Select(f => f.FieldDefinition))))
@@ -69,12 +69,17 @@ namespace Qwiq.Mocks
 
             if (IsNew)
             {
-                _tempId = Interlocked.Decrement(ref tempId);
+                _tempId = NextTempId();
             }
 
             Links = new HashSet<ILink>();
             Revisions = new HashSet<IRevision>();
             ApplyRules();
+        }
+
+        private static int NextTempId()
+        {
+            return Interlocked.Decrement(ref tempId);
         }
 
         private static Dictionary<string, object?>? NormalizeFields(IWorkItemType type, Dictionary<string, object?>? fields)
