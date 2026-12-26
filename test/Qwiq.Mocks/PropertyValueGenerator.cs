@@ -59,16 +59,13 @@ namespace Qwiq.Mocks
 
         public virtual T PopulateInstance(T instance)
         {
-            foreach (
-                var property in
-                typeof(T).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.SetProperty))
+            // Skip the properties that we can't set and the properties that the caller excluded
+            var properties = typeof(T)
+                .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.SetProperty)
+                .Where(p => p.GetSetMethod() != null && !_propertiesToSkip.Contains(p.Name));
+
+            foreach (var property in properties)
             {
-                // If we can't set the property, don't bother
-                if (property.GetSetMethod() == null) continue;
-
-                // If we should skip the source property
-                if (_propertiesToSkip.Contains(property.Name)) continue;
-
                 var value = GetRandomValue(instance, property.Name, property.PropertyType);
                 try
                 {
@@ -100,14 +97,7 @@ namespace Qwiq.Mocks
                     value = Randomizer.Instance.NextSystemId();
                     break;
                 case "System.Nullable`1[System.Int32]":
-                    if (randomizer.ShouldEnter())
-                    {
-                        value = randomizer.NextSystemId();
-                    }
-                    else
-                    {
-                        value = null;
-                    }
+                    value = randomizer.ShouldEnter() ? randomizer.NextSystemId() : null;
                     break;
                 case "System.String":
                     if (StringComparer.OrdinalIgnoreCase.Equals("AssignedTo", propertyName)
@@ -169,7 +159,7 @@ namespace Qwiq.Mocks
                     break;
 
                 default:
-                    Trace.TraceInformation($"{propertyType.ToString()} is an unrecognized type. Create new instance of System.Object");
+                    Trace.TraceInformation($"{propertyType} is an unrecognized type. Create new instance of System.Object");
                     value = new object();
                     break;
             }

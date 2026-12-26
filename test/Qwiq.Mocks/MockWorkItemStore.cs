@@ -130,7 +130,7 @@ namespace Qwiq.Mocks
                     missingWits.TryAdd(project, new HashSet<IWorkItemType>(WorkItemTypeComparer.Default));
 
                     var t = item.Type as MockWorkItemType;
-                    if (t?.Store != this && t != null) t.Store = this;
+                    if (t != null && !ReferenceEquals(t.Store, this)) t.Store = this;
 
                     missingWits[project].Add(item.Type);
                 }
@@ -143,13 +143,11 @@ namespace Qwiq.Mocks
             var newProjects = new List<IProject>();
             foreach (var project in Projects)
             {
-                if (!missingWits.ContainsKey(project))
+                if (!missingWits.TryGetValue(project, out var wits))
                 {
                     newProjects.Add(project);
                     continue;
                 }
-
-                var wits = missingWits[project];
 
                 if (wits.Count == 0)
                 {
@@ -202,12 +200,9 @@ namespace Qwiq.Mocks
             }
 
             // Fix up Store if needed
-            if (item.Type is MockWorkItemType t)
+            if (item.Type is MockWorkItemType t && !ReferenceEquals(t.Store, this))
             {
-                if (t.Store == null || t.Store != this)
-                {
-                    t.Store = this;
-                }
+                t.Store = this;
             }
 
             _lookup[id] = item;

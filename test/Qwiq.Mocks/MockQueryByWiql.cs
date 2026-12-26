@@ -58,12 +58,7 @@ namespace Qwiq.Mocks
                          .Replace("(", string.Empty)
                          .Replace(")", string.Empty);
 
-                var arrV = v.Split(',');
-                foreach (var av in arrV)
-                {
-                    var t = new Tuple<string, string, string>(d, f, av.Trim());
-                    _parts.Add(t);
-                }
+                _parts.AddRange(v.Split(',').Select(av => new Tuple<string, string, string>(d, f, av.Trim())));
             }
         }
 
@@ -87,11 +82,10 @@ namespace Qwiq.Mocks
                 }
                 else
                 {
-                    // Check the link predicate values for a match on the immutable name
-                    foreach (var linkPredicate in linkPredicates)
+                    // Check the link predicate values for a match on the immutable name. Each match can return the link.
+                    var immutableName = li.LinkType.ImmutableName;
+                    foreach (var _ in linkPredicates.Where(p => StringComparer.OrdinalIgnoreCase.Equals(p.Item3, immutableName)))
                     {
-                        if (!StringComparer.OrdinalIgnoreCase.Equals(linkPredicate.Item3, li.LinkType.ImmutableName)) continue;
-
                         // The link type immutable name matches. Check for additional predicates
                         if (fieldPredicateGroups.Count == 0)
                         {
@@ -171,12 +165,11 @@ namespace Qwiq.Mocks
         {
             if (_ids != null)
             {
-                foreach (var id in _ids)
+                var workItems = _ids.Select(id => _store._lookup.TryGetValue(id, out IWorkItem? val) ? val : null)
+                                    .OfType<IWorkItem>();
+                foreach (var workItem in workItems)
                 {
-                    if (_store._lookup.TryGetValue(id, out IWorkItem? val) && val != null)
-                    {
-                        yield return val;
-                    }
+                    yield return workItem;
                 }
             }
             else if (_parts.Count != 0)

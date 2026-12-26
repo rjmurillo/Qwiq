@@ -19,7 +19,7 @@ namespace Qwiq.Mocks
 
         private IEnumerable<IRevision>? _revisions;
 
-        private int _tempId;
+        private readonly int _tempId;
 
         public MockWorkItem(string workItemType, params IField[] fields)
             : this(new MockWorkItemType(workItemType ?? "Mock", CoreFieldDefinitions.All.Union(fields.Select(f => f.FieldDefinition))))
@@ -69,12 +69,17 @@ namespace Qwiq.Mocks
 
             if (IsNew)
             {
-                _tempId = Interlocked.Decrement(ref tempId);
+                _tempId = NextTempId();
             }
 
             Links = new HashSet<ILink>();
             Revisions = new HashSet<IRevision>();
             ApplyRules();
+        }
+
+        private static int NextTempId()
+        {
+            return Interlocked.Decrement(ref tempId);
         }
 
         private static Dictionary<string, object?>? NormalizeFields(IWorkItemType type, Dictionary<string, object?>? fields)
@@ -172,17 +177,13 @@ namespace Qwiq.Mocks
         {
             // Copy links
             var target = new MockWorkItem(Type);
-            foreach (var definition in Type.FieldDefinitions)
+            foreach (var definition in Type.FieldDefinitions.Where(d => d.IsCloneable()))
             {
-                // Verify field is clonable
-                if (definition.IsCloneable())
+                Fields.TryGetById(definition.Id, out IField? field);
+                if (field != null && field.Value != null && !Equals(field.Value, string.Empty))
                 {
-                    Fields.TryGetById(definition.Id, out IField? field);
-                    if (field != null && field.Value != null && !Equals(field.Value, string.Empty))
-                    {
-                        var obj2 = field.Value;
-                        target.SetFieldValue(definition, obj2);
-                    }
+                    var obj2 = field.Value;
+                    target.SetFieldValue(definition, obj2);
                 }
             }
             target.History = $"Copied from Work Item {Id}";
@@ -280,7 +281,7 @@ namespace Qwiq.Mocks
 
         public override IEnumerable<IField> Validate()
         {
-            var invalidFields = Fields.Where(p => !p.IsValid).Select(p => p).ToArray();
+            var invalidFields = Fields.Where(p => !p.IsValid).ToArray();
             return invalidFields.Length != 0 ? invalidFields : Array.Empty<IField>();
         }
     }

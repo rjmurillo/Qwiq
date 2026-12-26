@@ -52,7 +52,7 @@ namespace Qwiq.Identity
             {
                 Result = Instance.Map(DisplayNames);
             }
-            catch (Exception ex)
+            catch (MultipleIdentitiesFoundException ex)
             {
                 _thrownException = ex;
             }
@@ -103,8 +103,8 @@ namespace Qwiq.Identity
         public void the_result_contains_the_alias()
         {
             Result.ShouldNotBeNull();
-            Result.ContainsKey("John Smith").ShouldBeTrue();
-            Result["John Smith"].ShouldNotBeNull();
+            Result.TryGetValue("John Smith", out var alias).ShouldBeTrue();
+            alias.ShouldNotBeNull();
         }
     }
 
@@ -169,7 +169,7 @@ namespace Qwiq.Identity
             {
                 _ = new DisplayNameToAliasValueConverter(null!);
             }
-            catch (Exception ex)
+            catch (ArgumentNullException ex)
             {
                 _thrownException = ex;
             }

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 
 namespace Qwiq.Mocks
@@ -12,7 +11,7 @@ namespace Qwiq.Mocks
         }
 
         public MockProjectCollection(MockProject project)
-            : this(new[] { (IProject)project }.ToList())
+            : this(new List<IProject> { project })
         {
         }
 

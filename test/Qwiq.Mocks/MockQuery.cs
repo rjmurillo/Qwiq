@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Qwiq.Mocks
 {
@@ -49,17 +50,12 @@ namespace Qwiq.Mocks
 
             var h = new HashSet<int>(_ids);
             h.Remove(0);
-            var retval = new List<IWorkItem>(h.Count);
 
             Trace.TraceInformation("Querying for IDs " + string.Join(", ", h));
-            foreach (var id in h)
-            {
-                if (_store._lookup.TryGetValue(id, out IWorkItem? val) && val != null)
-                {
-                    retval.Add(val);
-                }
-            }
-            return new WorkItemCollection(retval);
+            return new WorkItemCollection(
+                h.Select(id => _store._lookup.TryGetValue(id, out IWorkItem? val) ? val : null)
+                 .OfType<IWorkItem>()
+                 .ToList());
         }
     }
 }
