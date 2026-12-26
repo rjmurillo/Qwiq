@@ -119,17 +119,21 @@ namespace Qwiq.Collections
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_indexer_with_negative_index_throws()
         {
-            _ = _fieldCollection[-1];
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                _ = _fieldCollection[-1];
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_indexer_with_index_beyond_count_throws()
         {
-            _ = _fieldCollection[_definitions.Count + 1];
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                _ = _fieldCollection[_definitions.Count + 1];
+            });
         }
     }
 
@@ -150,10 +154,12 @@ namespace Qwiq.Collections
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_indexer_by_name_with_null_throws()
         {
-            _ = _fieldCollection[null!];
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _ = _fieldCollection[null!];
+            });
         }
     }
 
@@ -183,10 +189,12 @@ namespace Qwiq.Collections
         }
 
         [TestMethod]
-        [ExpectedException(typeof(DeniedOrNotExistException))]
         public void Then_GetById_throws_for_invalid_id()
         {
-            _fieldCollection.GetById(-999);
+            Assert.ThrowsExactly<DeniedOrNotExistException>(() =>
+            {
+                _fieldCollection.GetById(-999);
+            });
         }
     }
 
@@ -250,10 +258,12 @@ namespace Qwiq.Collections
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_SetField_with_null_throws()
         {
-            _fieldCollection.SetField(null!);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _fieldCollection.SetField(null!);
+            });
         }
     }
 

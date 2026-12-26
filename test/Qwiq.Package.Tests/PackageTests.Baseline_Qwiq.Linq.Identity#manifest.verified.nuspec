@@ -11,15 +11,15 @@
     <description>QWIQ Linq Identity - Identity-aware LINQ extensions for QWIQ</description>
     <copyright>Copyright (c) 2025 Qwiq Contributors</copyright>
     <tags>Microsoft Team Foundation Server TFS Azure DevOps VSO Visual Studio Online Agile WIT Work Item Tracking VSTS TeamFoundation</tags>
-    <repository type="git" url="https://github.com/LeCantaloop/Qwiq.git" branch="****************************************" commit="****************************************" />
+    <repository type="git" url="https://github.com/********/Qwiq.git" branch="****************************************" commit="****************************************" />
     <dependencies>
       <group targetFramework="net10.0">
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Identity.Client" version="4.94.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.Client" version="16.153.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.InteractiveClient" version="16.153.0" exclude="Build,Analyzers" />
@@ -31,9 +31,9 @@
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Identity.Client" version="4.94.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.Client" version="16.153.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.InteractiveClient" version="16.153.0" exclude="Build,Analyzers" />
@@ -44,9 +44,9 @@
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Identity.Client" version="4.94.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.Client" version="16.153.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.InteractiveClient" version="16.153.0" exclude="Build,Analyzers" />
@@ -57,9 +57,9 @@
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
-        <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Identity.Client" version="4.94.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.Client" version="16.153.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.VisualStudio.Services.InteractiveClient" version="16.153.0" exclude="Build,Analyzers" />

@@ -348,25 +348,31 @@ namespace Qwiq.WorkItemStore.WorkItem
     public class WorkItemLinkTypeValidationTests
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void WorkItemLinkType_with_null_referenceName_throws_ArgumentException()
         {
-            // WorkItemLinkType validates referenceName in constructor
-            _ = new WorkItemLinkType(null!);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                // WorkItemLinkType validates referenceName in constructor
+                _ = new WorkItemLinkType(null!);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void WorkItemLinkType_with_empty_referenceName_throws_ArgumentException()
         {
-            _ = new WorkItemLinkType(string.Empty);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new WorkItemLinkType(string.Empty);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void WorkItemLinkType_with_whitespace_referenceName_throws_ArgumentException()
         {
-            _ = new WorkItemLinkType("   ");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new WorkItemLinkType("   ");
+            });
         }
     }
 }

@@ -58,10 +58,12 @@ namespace Qwiq.Identity
     public class Given_IdentityFieldAttributeVisitor_constructor_with_null : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            new IdentityFieldAttributeVisitor(null!);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _ = new IdentityFieldAttributeVisitor(null!);
+            });
         }
     }
 

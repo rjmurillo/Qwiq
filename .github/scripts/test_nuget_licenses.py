@@ -41,11 +41,11 @@ class LicensePolicyTests(unittest.TestCase):
     def test_approved_scope(self):
         policy = read_policy(POLICY)
         exceptions = [row for row in policy.values() if row["terms"] not in {"MIT", "Apache-2.0"}]
-        self.assertEqual(len(exceptions), 33)
-        self.assertEqual(len(policy), 46)
-        self.assertEqual(sum(row["scope"] == "test" for row in exceptions), 21)
+        self.assertEqual(len(exceptions), 27)
+        self.assertEqual(len(policy), 40)
+        self.assertEqual(sum(row["scope"] == "test" for row in exceptions), 15)
         self.assertEqual(sum(row["scope"] == "library" for row in exceptions), 12)
-        self.assertEqual(policy["shouldly", "4.2.1"]["scope"], "test")
+        self.assertEqual(policy["scriban.signed", "7.6.1"]["scope"], "test")
         self.assertNotIn(("microsoft.extensions.dependencyinjection.abstractions", "1.1.0"), policy)
 
     def test_test_only_archive_cannot_ship(self):

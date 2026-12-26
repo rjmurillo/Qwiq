@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-using Humanizer;
-
 namespace Qwiq.Tests.Common
 {
     public abstract class TimedContextSpecification : ContextSpecification
@@ -21,7 +19,7 @@ namespace Qwiq.Tests.Common
             {
                 var stop = Clock.GetTimestamp();
                 var duration = Clock.GetTimeSpan(start, stop);
-                Debug.Print("{0}: {1} {2}", category, duration.Humanize(), userMessage);
+                Debug.Print("{0}: {1} {2}", category, duration, userMessage);
                 if (!Durations.ContainsKey(category))
                 {
                     Durations[category] = TimeSpan.Zero;
@@ -42,7 +40,7 @@ namespace Qwiq.Tests.Common
             {
                 var stop = Clock.GetTimestamp();
                 var duration = Clock.GetTimeSpan(start, stop);
-                Debug.Print("{0}: {1} {2}", category, duration.Humanize(), userMessage);
+                Debug.Print("{0}: {1} {2}", category, duration, userMessage);
                 if (!Durations.ContainsKey(category))
                 {
                     Durations[category] = TimeSpan.Zero;
@@ -56,7 +54,7 @@ namespace Qwiq.Tests.Common
         {
             foreach (var category in Durations)
             {
-                Debug.Print("{0}: {1} Total", category.Key, category.Value.Humanize());
+                Debug.Print("{0}: {1} Total", category.Key, category.Value);
             }
 
             var hasSoap = Durations.TryGetValue("SOAP", out TimeSpan soapTime);
@@ -74,10 +72,10 @@ namespace Qwiq.Tests.Common
             var restBetterThanp90 = restTime <= p90;
             var restBetterThanp95 = restTime <= p95;
 
-            Debug.WriteLineIf(!restBetterThanp50, $"REST is not better than 50% of SOAP time. Expected {restTime.Humanize()} < {p50.Humanize()}");
-            Debug.WriteLineIf(!restBetterThanp75, $"REST is not better than 75% of SOAP time. Expected {restTime.Humanize()} < {p75.Humanize()}");
-            Debug.WriteLineIf(!restBetterThanp90, $"REST is not better than 90% of SOAP time. Expected {restTime.Humanize()} < {p90.Humanize()}");
-            Debug.WriteLineIf(!restBetterThanp95, $"REST is not better than 95% of SOAP time. Expected {restTime.Humanize()} < {p95.Humanize()}");
+            Debug.WriteLineIf(!restBetterThanp50, $"REST is not better than 50% of SOAP time. Expected {restTime} < {p50}");
+            Debug.WriteLineIf(!restBetterThanp75, $"REST is not better than 75% of SOAP time. Expected {restTime} < {p75}");
+            Debug.WriteLineIf(!restBetterThanp90, $"REST is not better than 90% of SOAP time. Expected {restTime} < {p90}");
+            Debug.WriteLineIf(!restBetterThanp95, $"REST is not better than 95% of SOAP time. Expected {restTime} < {p95}");
         }
     }
 }
