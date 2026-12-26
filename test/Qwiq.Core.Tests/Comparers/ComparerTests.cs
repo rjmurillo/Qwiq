@@ -338,7 +338,9 @@ namespace Qwiq.Comparers
         [TestMethod]
         public void Then_Compare_returns_zero_for_equal()
         {
-            GenericComparer<int>.Default.Compare(42, 42).ShouldBe(0);
+            var left = 42;
+            var right = 42;
+            GenericComparer<int>.Default.Compare(left, right).ShouldBe(0);
         }
 
         [TestMethod]
@@ -366,7 +368,9 @@ namespace Qwiq.Comparers
         [TestMethod]
         public void Then_null_null_returns_zero()
         {
-            GenericComparer<int?>.Default.Compare(null, null).ShouldBe(0);
+            int? left = null;
+            int? right = null;
+            GenericComparer<int?>.Default.Compare(left, right).ShouldBe(0);
         }
 
         [TestMethod]
@@ -384,7 +388,9 @@ namespace Qwiq.Comparers
         [TestMethod]
         public void Then_equal_values_return_zero()
         {
-            GenericComparer<int?>.Default.Compare(42, 42).ShouldBe(0);
+            int? left = 42;
+            int? right = 42;
+            GenericComparer<int?>.Default.Compare(left, right).ShouldBe(0);
         }
     }
 

@@ -249,7 +249,8 @@ namespace Qwiq.WorkItemStore.WorkItem
 
         public override void When()
         {
-            _result = _linkInfo.Equals(_linkInfo);
+            var sameReference = _linkInfo;
+            _result = _linkInfo.Equals(sameReference);
         }
 
         [TestMethod]
