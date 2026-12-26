@@ -13,7 +13,7 @@ namespace Qwiq.Identity
     {
         private static readonly Guid Id = new Guid("0f8fad5b-d9cb-469f-a165-70867728950e");
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("DOMAIN", 0, @"DOMAIN\ann")]
         [DataRow("DOMAIN", 3, @"DOMAIN\ann:3")]
         [DataRow("", 0, "ann")]
