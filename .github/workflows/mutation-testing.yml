@@ -43,8 +43,10 @@ jobs:
       - name: Run Stryker mutation testing
         id: stryker
         shell: pwsh
+        # Stryker 5 rejects a single test project when it finds a solution file, so start in the test project.
+        working-directory: test/Qwiq.Core.Tests
         run: |
-          dotnet stryker --config-file stryker-config.json --output ./artifacts/StrykerOutput
+          dotnet stryker --config-file ../../stryker-config.json --output "$env:GITHUB_WORKSPACE/artifacts/StrykerOutput"
         continue-on-error: true
 
       - name: Upload mutation report (HTML)

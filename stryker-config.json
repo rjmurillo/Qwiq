@@ -1,9 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-net/master/src/Stryker.CLI/stryker-config.schema.json",
   "stryker-config": {
-    "solution": "Qwiq.sln",
     "project": "Qwiq.Core.csproj",
-    "test-projects": ["./test/Qwiq.Core.Tests/Qwiq.Core.UnitTests.csproj"],
     "target-framework": "net10.0",
     "mutation-level": "Standard",
     "mutate": [
