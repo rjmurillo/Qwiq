@@ -74,7 +74,7 @@ namespace Qwiq.Links
             {
                 _ = new Hyperlink(null!);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 _exception = ex;
             }
@@ -98,7 +98,7 @@ namespace Qwiq.Links
             {
                 _ = new Hyperlink(string.Empty);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 _exception = ex;
             }

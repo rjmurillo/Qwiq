@@ -172,19 +172,22 @@ namespace Qwiq.Identity
         [TestMethod]
         public void Then_Equals_null_object_returns_false()
         {
-            _identity.Equals((object?)null).ShouldBeFalse();
+            object? other = null;
+            _identity.Equals(other).ShouldBeFalse();
         }
 
         [TestMethod]
         public void Then_Equals_non_identity_object_returns_false()
         {
-            _identity.Equals("not an identity").ShouldBeFalse();
+            object other = "not an identity";
+            _identity.Equals(other).ShouldBeFalse();
         }
 
         [TestMethod]
         public void Then_Equals_self_returns_true()
         {
-            _identity.Equals((object)_identity).ShouldBeTrue();
+            object other = _identity;
+            _identity.Equals(other).ShouldBeTrue();
         }
     }
 }

@@ -38,7 +38,8 @@ namespace Qwiq.Collections
         [TestMethod]
         public void Then_Equals_object_with_same_types_returns_true()
         {
-            _collection1.Equals((object)_collection2).ShouldBeTrue();
+            object other = _collection2;
+            _collection1.Equals(other).ShouldBeTrue();
         }
 
         [TestMethod]
@@ -62,7 +63,8 @@ namespace Qwiq.Collections
         [TestMethod]
         public void Then_Equals_object_with_null_returns_false()
         {
-            _collection1.Equals((object?)null).ShouldBeFalse();
+            object? other = null;
+            _collection1.Equals(other).ShouldBeFalse();
         }
     }
 
@@ -120,7 +122,8 @@ namespace Qwiq.Collections
         [TestMethod]
         public void Then_Equals_object_same_reference_returns_true()
         {
-            _collection.Equals((object)_collection).ShouldBeTrue();
+            object other = _collection;
+            _collection.Equals(other).ShouldBeTrue();
         }
     }
 
@@ -140,7 +143,8 @@ namespace Qwiq.Collections
         [TestMethod]
         public void Then_Equals_object_with_string_returns_false()
         {
-            _collection.Equals("not a collection").ShouldBeFalse();
+            object other = "not a collection";
+            _collection.Equals(other).ShouldBeFalse();
         }
 
         [TestMethod]
