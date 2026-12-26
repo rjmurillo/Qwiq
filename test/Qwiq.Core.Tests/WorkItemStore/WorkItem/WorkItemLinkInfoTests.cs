@@ -127,7 +127,7 @@ namespace Qwiq.WorkItemStore.WorkItem
             {
                 _ = new WorkItemLinkInfo(100, 200, (Lazy<IWorkItemLinkTypeEnd?>?)null);
             }
-            catch (Exception ex)
+            catch (ArgumentNullException ex)
             {
                 _exception = ex;
             }

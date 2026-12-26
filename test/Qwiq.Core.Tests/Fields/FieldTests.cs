@@ -103,7 +103,7 @@ namespace Qwiq.Fields
             {
                 _field.Value = "New Value";
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 _exception = ex;
             }
