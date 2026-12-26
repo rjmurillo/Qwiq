@@ -153,7 +153,7 @@ namespace Qwiq.Mocks
             get => _revision;
             set
             {
-                if (_revision != null && _revision != value) throw new InvalidOperationException("Revision already set");
+                if (_revision != null && !ReferenceEquals(_revision, value)) throw new InvalidOperationException("Revision already set");
                 _revision = value;
                 if (_value != null && _revision != null)
                 {
