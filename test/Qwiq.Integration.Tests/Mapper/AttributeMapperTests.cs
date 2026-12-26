@@ -13,7 +13,7 @@ namespace Qwiq.Mapper
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("REST")]
-        public void The_work_items_are_mapped_to_their_model()
+        public virtual void The_work_items_are_mapped_to_their_model()
         {
             Bugs.ToList().Count.ShouldEqual(1);
         }
@@ -36,7 +36,7 @@ namespace Qwiq.Mapper
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("REST")]
-        public new void The_work_items_are_mapped_to_their_model()
+        public override void The_work_items_are_mapped_to_their_model()
         {
             Bugs.ToList().Count.ShouldEqual(1);
         }
@@ -56,7 +56,7 @@ namespace Qwiq.Mapper
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("REST")]
-        public void The_work_items_are_mapped_to_their_model()
+        public virtual void The_work_items_are_mapped_to_their_model()
         {
             Bugs.ToList().Count.ShouldEqual(1);
         }
@@ -79,7 +79,7 @@ namespace Qwiq.Mapper
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("REST")]
-        public new void The_work_items_are_mapped_to_their_model()
+        public override void The_work_items_are_mapped_to_their_model()
         {
             Bugs.ToList().Count.ShouldEqual(1);
         }

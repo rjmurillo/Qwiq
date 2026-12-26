@@ -50,7 +50,7 @@ def check_archive(path, name, version, policy):
                 raise ValueError(f"Archive changed for {name} {version}")
         return True
 
-    # Different versions can coexist, e.g. TestPlatform.ObjectModel 18.0.1 is MIT.
+    # Different versions can coexist, e.g. NETStandard.Library 1.6.0 and 1.6.1.
     if read_expression(path) not in STANDARD:
         raise ValueError(f"License review required for {name} {version}")
     return False

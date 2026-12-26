@@ -4,7 +4,7 @@ using Should;
 
 namespace Qwiq.Mapper.Identity
 {
-    public class SingleDisplayNameContextSpecification : DisplayNameToAliasConverterContextSpecification
+    public abstract class SingleDisplayNameContextSpecification : DisplayNameToAliasConverterContextSpecification
     {
         protected internal string DisplayName { get; set; } = null!;
 
@@ -12,7 +12,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public void Converted_value_contains_a_single_result()
+        public virtual void Converted_value_contains_a_single_result()
         {
             var val = (string)ConvertedValue;
             val.ShouldNotBeNull();

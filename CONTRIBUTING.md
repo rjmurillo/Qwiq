@@ -738,11 +738,11 @@ Pull requests that introduce dependencies with denied licenses will **fail the d
 2. Explore alternative packages with permissive licenses
 3. Request a license policy exception with business justification
 
-[Issue #273](https://github.com/LeCantaloop/Qwiq/issues/273) records 33 approved NuGet package versions. The [license table](.github/nuget-licenses.csv) also identifies 13 archives whose license links resolve to MIT or Apache-2.0 terms. Those 13 use the existing allowlist. The separate SOAP ExtendedClient exception from PR #158 remains in effect.
+[Issue #273](https://github.com/LeCantaloop/Qwiq/issues/273) records the original approval of 33 NuGet package versions. 27 remain in use. The [license table](.github/nuget-licenses.csv) also identifies 13 archives whose license links resolve to MIT or Apache-2.0 terms. Those 13 use the existing allowlist. The separate SOAP ExtendedClient exception from PR #158 remains in effect.
 
 The workflow also exempts `Qwiq.Client.Rest` by name. This repository builds that package under its own MIT license. GitHub reads the name from a package snapshot under `test/` and finds no license for it. The version check does not cover this name.
 
-Of the 33 exceptions, 21 apply only to non-packable projects under `test/`. The other 12 also cover libraries and Qwiq.Mocks. Qwiq.Mocks ships as a package.
+Of the 27 exceptions, 15 apply only to non-packable projects under `test/`. The other 12 also cover libraries and Qwiq.Mocks. Qwiq.Mocks ships as a package.
 
 Dependency review scans vulnerabilities before running any project code. It restores packages in an isolated .NET SDK container with read-only access to the checkout. The GitHub action matches exceptions by package name, so a second check validates the restored version, project scope and SHA-256 for each listed archive against the dependency changes. A version outside the table needs a standard license expression or a new review. Keep the vulnerability check enabled for every package.
 

@@ -57,74 +57,94 @@ namespace Qwiq.Links
     public class ExternalLinkValidationTests
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void ExternalLink_with_null_uri_throws_ArgumentNullException()
         {
-            _ = new ExternalLink(null!, "Build");
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _ = new ExternalLink(null!, "Build");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void ExternalLink_with_empty_uri_throws_ArgumentNullException()
         {
-            _ = new ExternalLink("   ", "Build");
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _ = new ExternalLink("   ", "Build");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void ExternalLink_with_null_name_throws_ArgumentNullException()
         {
-            _ = new ExternalLink("https://example.com", null!);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", null!);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void ExternalLink_with_empty_name_throws_ArgumentNullException()
         {
-            _ = new ExternalLink("https://example.com", "   ");
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", "   ");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void ExternalLink_with_uri_too_long_throws_ArgumentException()
         {
-            var longUri = "https://example.com/" + new string('a', 2100);
-            _ = new ExternalLink(longUri, "Build");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                var longUri = "https://example.com/" + new string('a', 2100);
+                _ = new ExternalLink(longUri, "Build");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void ExternalLink_with_Related_Workitem_name_throws_ArgumentException()
         {
-            _ = new ExternalLink("https://example.com", "Related Workitem");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", "Related Workitem");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void ExternalLink_with_Workitem_Hyperlink_name_throws_ArgumentException()
         {
-            _ = new ExternalLink("https://example.com", "Workitem Hyperlink");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", "Workitem Hyperlink");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void ExternalLink_with_Fixed_in_Changeset_name_throws_ArgumentException()
         {
-            _ = new ExternalLink("https://example.com", "Fixed in Changeset");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", "Fixed in Changeset");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void ExternalLink_with_Source_Code_File_name_throws_ArgumentException()
         {
-            _ = new ExternalLink("https://example.com", "Source Code File");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", "Source Code File");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void ExternalLink_with_Test_Result_name_throws_ArgumentException()
         {
-            _ = new ExternalLink("https://example.com", "Test Result");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new ExternalLink("https://example.com", "Test Result");
+            });
         }
     }
 

@@ -28,7 +28,7 @@
     <PackageVersion Include="Microsoft.TeamFoundationServer.ExtendedClient" Version="16.153.0" />
 
     <!-- Core Dependencies -->
-    <PackageVersion Include="Castle.Core" Version="5.1.1" />
+    <PackageVersion Include="Castle.Core" Version="5.2.1" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Microsoft.AspNet.WebApi.Client" Version="6.0.0" />
     <PackageVersion Include="Microsoft.AspNet.WebApi.Core" Version="5.2.9" />
@@ -38,32 +38,31 @@
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="6.34.0" />
     <PackageVersion Include="System.Net.Http" Version="4.3.4" />
     <PackageVersion Include="System.Text.RegularExpressions" Version="4.3.1" />
-    <PackageVersion Include="System.Threading.Tasks.Dataflow" Version="8.0.1" />
+    <PackageVersion Include="System.Threading.Tasks.Dataflow" Version="10.0.16" />
     <PackageVersion Include="FastMember" Version="1.5.0" />
 
     <!-- Identity / Auth (modern MSAL replaces ADAL) -->
-    <PackageVersion Include="Microsoft.Identity.Client" Version="4.61.3" />
+    <PackageVersion Include="Microsoft.Identity.Client" Version="4.94.0" />
 
     <!-- Testing -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-    <PackageVersion Include="MSTest.TestAdapter" Version="3.4.3" />
-    <PackageVersion Include="MSTest.TestFramework" Version="3.4.3" />
-    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
-    <PackageVersion Include="Shouldly" Version="4.2.1" />
-    <PackageVersion Include="Humanizer.Core" Version="2.14.1" />
+    <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="JetBrains.DotMemoryUnit" Version="3.2.20220510.0" />
-    <PackageVersion Include="xunit" Version="2.9.2" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
-    <PackageVersion Include="NuGet.Versioning" Version="6.12.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="NuGet.Versioning" Version="7.9.1" />
     <PackageVersion Include="Verify.Xunit" Version="28.3.1" />
-    <PackageVersion Include="Verify.Nupkg" Version="1.1.1" />
+    <PackageVersion Include="Verify.Nupkg" Version="3.0.1" />
 
     <!-- HTTP Mocking for REST client tests -->
     <!-- WireMock.Net.Shared requests 1.1.0 on .NET 10. Its license URL no longer serves the terms.
          Use the MIT-licensed version already resolved by the .NET Framework tests. -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2"
                     Condition="'$(TargetFramework)' == 'net10.0' and ('$(MSBuildProjectName)' == 'Qwiq.Core.UnitTests' or '$(MSBuildProjectName)' == 'Qwiq.WireMock.Tests')" />
-    <PackageVersion Include="WireMock.Net" Version="1.17.0" />
+    <PackageVersion Include="WireMock.Net" Version="1.23.0" />
     <!-- Security: the WireMock.Net dependency chain ships Scriban.Signed 5.5.0 and 2.1.4, both flagged by 13 advisories (GHSA-5wr9-m6jw-xx44 critical; highest patched version 7.2.1). Pin transitively to the current release. -->
     <PackageVersion Include="Scriban.Signed" Version="7.6.1" />
     <!-- Security: GHSA-r5w3-c3gf-w53h (high) flags YamlDotNet before 18.1.2. WireMock.Net.OpenApiParser pulls in 8.1.0. -->
@@ -72,7 +71,7 @@
     <PackageVersion Include="System.Text.Json" Version="10.0.16" Condition="'$(MSBuildProjectName)' == 'Qwiq.Core.UnitTests'" />
 
     <!-- Mocking framework for SOAP client tests -->
-    <PackageVersion Include="Moq" Version="4.16.0" />
+    <PackageVersion Include="Moq" Version="4.18.4" />
     <PackageVersion Include="Moq.Analyzers" Version="0.4.0" />
 
     <!-- Benchmarking -->

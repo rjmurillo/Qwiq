@@ -20,7 +20,7 @@ namespace Qwiq
         private const byte ServicePrincipalId = 254;
         private const byte UnknownIdentityId = 255;
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(WindowsIdentityId, "System.Security.Principal.WindowsIdentity")]
         [DataRow(IdentityId, "Microsoft.TeamFoundation.Identity")]
         [DataRow(ClaimsIdentityId, "Microsoft.IdentityModel.Claims.ClaimsIdentity")]

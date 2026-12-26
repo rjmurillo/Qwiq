@@ -27,7 +27,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -43,12 +43,14 @@ jobs:
       - name: Run Stryker mutation testing
         id: stryker
         shell: pwsh
+        # Stryker 5 rejects a single test project when it finds a solution file, so start in the test project.
+        working-directory: test/Qwiq.Core.Tests
         run: |
-          dotnet stryker --config-file stryker-config.json --output ./artifacts/StrykerOutput
+          dotnet stryker --config-file ../../stryker-config.json --output "$env:GITHUB_WORKSPACE/artifacts/StrykerOutput"
         continue-on-error: true
 
       - name: Upload mutation report (HTML)
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: mutation-report-html
@@ -57,7 +59,7 @@ jobs:
           retention-days: 30
 
       - name: Upload mutation report (JSON)
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: mutation-report-json
@@ -75,10 +77,12 @@ jobs:
 
           if ($jsonReport) {
             $report = Get-Content $jsonReport.FullName | ConvertFrom-Json
-            $score = [math]::Round($report.mutationScore, 2)
-            $killed = $report.killed
-            $survived = $report.survived
+            # The report lists each mutant but has no totals. A timeout counts as detected.
+            $statuses = @($report.files.PSObject.Properties.Value.mutants.status)
+            $killed = @($statuses | Where-Object { $_ -in 'Killed', 'Timeout' }).Count
+            $survived = @($statuses | Where-Object { $_ -in 'Survived', 'NoCoverage' }).Count
             $total = $killed + $survived
+            $score = if ($total -gt 0) { [math]::Round(100 * $killed / $total, 2) } else { 0 }
 
             Write-Host "============================================"
             Write-Host "MUTATION TESTING RESULTS"

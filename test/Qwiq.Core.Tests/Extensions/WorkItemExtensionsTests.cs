@@ -24,11 +24,13 @@ namespace Qwiq.WorkItemExtensionsTests
     public class Given_null_workItem_calling_AddRelatedLink : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            using var store = new MockWorkItemStore();
-            ((IWorkItem)null!).AddRelatedLink(store, 123);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                using var store = new MockWorkItemStore();
+                ((IWorkItem)null!).AddRelatedLink(store, 123);
+            });
         }
     }
 
@@ -45,10 +47,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            _workItem.AddRelatedLink(null!, 123);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _workItem.AddRelatedLink(null!, 123);
+            });
         }
     }
 
@@ -71,10 +75,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_throws_ArgumentOutOfRangeException()
         {
-            _workItem.AddRelatedLink(_store, 0);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                _workItem.AddRelatedLink(_store, 0);
+            });
         }
     }
 
@@ -128,11 +134,13 @@ namespace Qwiq.WorkItemExtensionsTests
     public class Given_null_workItem_calling_AddParentLink : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            using var store = new MockWorkItemStore();
-            default(IWorkItem)!.AddParentLink(store, 123);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                using var store = new MockWorkItemStore();
+                default(IWorkItem)!.AddParentLink(store, 123);
+            });
         }
     }
 
@@ -149,10 +157,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            _workItem.AddParentLink(null!, 123);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _workItem.AddParentLink(null!, 123);
+            });
         }
     }
 
@@ -175,10 +185,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_throws_ArgumentOutOfRangeException()
         {
-            _workItem.AddParentLink(_store, 0);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                _workItem.AddParentLink(_store, 0);
+            });
         }
     }
 
@@ -226,11 +238,13 @@ namespace Qwiq.WorkItemExtensionsTests
     public class Given_null_workItem_calling_AddChildLink : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            using var store = new MockWorkItemStore();
-            default(IWorkItem)!.AddChildLink(store, 123);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                using var store = new MockWorkItemStore();
+                default(IWorkItem)!.AddChildLink(store, 123);
+            });
         }
     }
 
@@ -247,10 +261,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            _workItem.AddChildLink(null!, 123);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _workItem.AddChildLink(null!, 123);
+            });
         }
     }
 
@@ -273,10 +289,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_throws_ArgumentOutOfRangeException()
         {
-            _workItem.AddChildLink(_store, 0);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                _workItem.AddChildLink(_store, 0);
+            });
         }
     }
 
@@ -324,11 +342,13 @@ namespace Qwiq.WorkItemExtensionsTests
     public class Given_null_workItem_calling_AddChildrenLink : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            using var store = new MockWorkItemStore();
-            default(IWorkItem)!.AddChildrenLink(store, 1, 2, 3);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                using var store = new MockWorkItemStore();
+                default(IWorkItem)!.AddChildrenLink(store, 1, 2, 3);
+            });
         }
     }
 
@@ -345,10 +365,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            _workItem.AddChildrenLink(null!, 1, 2, 3);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _workItem.AddChildrenLink(null!, 1, 2, 3);
+            });
         }
     }
 
@@ -371,10 +393,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            _workItem.AddChildrenLink(_store, null!);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _workItem.AddChildrenLink(_store, null!);
+            });
         }
     }
 
@@ -397,10 +421,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void Then_throws_ArgumentException()
         {
-            _workItem.AddChildrenLink(_store, Array.Empty<int>());
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _workItem.AddChildrenLink(_store, Array.Empty<int>());
+            });
         }
     }
 
@@ -451,11 +477,13 @@ namespace Qwiq.WorkItemExtensionsTests
     public class Given_null_workItem_calling_AddRelatedLink_array : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            using var store = new MockWorkItemStore();
-            ((IWorkItem)null!).AddRelatedLink(store, TestArrays.DefaultTargetIds);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                using var store = new MockWorkItemStore();
+                ((IWorkItem)null!).AddRelatedLink(store, TestArrays.DefaultTargetIds);
+            });
         }
     }
 
@@ -472,10 +500,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            _workItem.AddRelatedLink(null!, TestArrays.DefaultTargetIds);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                _workItem.AddRelatedLink(null!, TestArrays.DefaultTargetIds);
+            });
         }
     }
 
@@ -498,10 +528,12 @@ namespace Qwiq.WorkItemExtensionsTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void Then_throws_ArgumentException()
         {
-            _workItem.AddRelatedLink(_store, Array.Empty<int>());
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _workItem.AddRelatedLink(_store, Array.Empty<int>());
+            });
         }
     }
 
@@ -552,10 +584,12 @@ namespace Qwiq.WorkItemExtensionsTests
     public class Given_null_items_calling_ToWIC : ContextSpecification
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            default(IEnumerable<IWorkItem>)!.ToWorkItemCollection();
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                default(IEnumerable<IWorkItem>)!.ToWorkItemCollection();
+            });
         }
     }
 

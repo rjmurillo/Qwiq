@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Humanizer.Core" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="Shouldly" />
   </ItemGroup>

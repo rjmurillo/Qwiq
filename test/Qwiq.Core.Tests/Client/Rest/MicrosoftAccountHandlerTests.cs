@@ -13,7 +13,7 @@ namespace Qwiq.Client.Rest
     {
         private const string Header = "X-VSS-ForceMsaPassThrough";
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("https", "dev.azure.com", null, "true")]
         [DataRow("https", "example.visualstudio.com", null, "true")]
         [DataRow("https", "dev.azure.com", "false", "false")]

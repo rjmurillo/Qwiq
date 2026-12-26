@@ -69,64 +69,78 @@ namespace Qwiq.Query
     public class QueryFolderValidationTests
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void QueryFolder_with_empty_guid_throws_ArgumentOutOfRangeException()
         {
-            var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
-            var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.Empty, "Folder", "/path", subFolders, queries);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
+                var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.Empty, "Folder", "/path", subFolders, queries);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryFolder_with_null_name_throws_ArgumentException()
         {
-            var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
-            var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.NewGuid(), null!, "/path", subFolders, queries);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
+                var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.NewGuid(), null!, "/path", subFolders, queries);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryFolder_with_empty_name_throws_ArgumentException()
         {
-            var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
-            var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.NewGuid(), string.Empty, "/path", subFolders, queries);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
+                var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.NewGuid(), string.Empty, "/path", subFolders, queries);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryFolder_with_null_path_throws_ArgumentException()
         {
-            var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
-            var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.NewGuid(), "Folder", null!, subFolders, queries);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
+                var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.NewGuid(), "Folder", null!, subFolders, queries);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryFolder_with_empty_path_throws_ArgumentException()
         {
-            var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
-            var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.NewGuid(), "Folder", string.Empty, subFolders, queries);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
+                var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.NewGuid(), "Folder", string.Empty, subFolders, queries);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void QueryFolder_with_null_subFolders_throws_ArgumentNullException()
         {
-            var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.NewGuid(), "Folder", "/path", null!, queries);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                var queries = new Mock<IQueryDefinitionCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.NewGuid(), "Folder", "/path", null!, queries);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void QueryFolder_with_null_queries_throws_ArgumentNullException()
         {
-            var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
-            _ = new MockQueryFolder(Guid.NewGuid(), "Folder", "/path", subFolders, null!);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                var subFolders = new Mock<IQueryFolderCollection>(MockBehavior.Loose).Object;
+                _ = new MockQueryFolder(Guid.NewGuid(), "Folder", "/path", subFolders, null!);
+            });
         }
     }
 

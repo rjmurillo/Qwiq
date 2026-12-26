@@ -16,17 +16,11 @@ Microsoft.NETFramework.ReferenceAssemblies,1.0.3,MIT,standard,141a093f90c7645d10
 Microsoft.Net.Http.Headers,2.3.13,Apache-2.0,standard,d26abf2be0ef918654aed0f3819fef0b20975a48c5bbe4b18cf524f5a540180c
 Microsoft.TeamFoundation.DistributedTask.Common.Contracts,16.153.0,Microsoft .NET Library,library,fafc6cfa70cffab1e2f65c85bbe235fcfe4de333b6b411610b61f608e63c951e
 Microsoft.TeamFoundationServer.Client,16.153.0,Microsoft .NET Library,library,6f119d6e3b9e218c1779b2fce34fc81f90d83af3a64cae2771dd9aff813f00f8
-Microsoft.TestPlatform.ObjectModel,17.5.0,Microsoft .NET Library,test,9a3e541fe6aa564edfdd4bb4f8be3b6aa654b9d24d0b1dcb93b71b3f87f37262
-Microsoft.Testing.Extensions.Telemetry,1.2.1,Microsoft .NET Library,test,fcab21bcabaa97503bcc8d644ec796118b0e54cc8e5990d79457caaf47f3d0a8
-Microsoft.Testing.Extensions.TrxReport.Abstractions,1.2.1,Microsoft .NET Library,test,61c8802afa355410e8a86a21001636b83f93b7bc31a52a88095eb2b4404d60a4
-Microsoft.Testing.Extensions.VSTestBridge,1.2.1,Microsoft .NET Library,test,bdc7fe318bbd469fd7a72d5c03f6b3573d4a02432036b7a40fe2d95fce409eae
-Microsoft.Testing.Platform.MSBuild,1.2.1,Microsoft .NET Library,test,0740066aac2dba84fd0f15c3be44746f012f57349debbfaf199020066d27c71c
 Microsoft.VisualStudio.Services.Client,16.153.0,Microsoft .NET Library,library,e08b2cadd622345ccb4316f45d9fffd0dc8aee118f8a870719c81f4b628f1d7d
 Microsoft.VisualStudio.Services.InteractiveClient,16.153.0,Microsoft .NET Library,library,846d03367f7985ee3edbad3d0c6673a734c8b4e0ded16b5872eccb1f52dd41ab
 NETStandard.Library,1.6.0,Microsoft .NET Library,library,131588d442830918ac85c7c0787552fd1a09a61a92aa88662480bfc33dd9b55a
 NETStandard.Library,1.6.1,Microsoft .NET Library,test,88d6a7d62c7b46d9dc1960bd023019dac93bd03a313ac9843a0435d1f5e6e0fc
 Scriban.Signed,7.6.1,BSD-2-Clause,test,77d1850867ae66f8b5ff31a363c519bff9705d35f8b32618133b390198b54f42
-Shouldly,4.2.1,BSD-2-Clause,test,966b9e4851a824565c45da14c7ecce8be7b00bc9937fc38f0766c677719e600f
 Springcomp.GPLEX.Runtime,1.2.4,QUT two-clause terms,test,5ab750567ba824c583e2afa3eea5b99ca2f58e38ff60a6f695a7c732c28d4bf6
 Springcomp.GPPG.Runtime,1.2.4,QUT two-clause terms,test,33a25113fb96f16c15f14b108bc44e28823ecc55be44ea6f13d6f58a0fa47227
 System.IO,4.3.0,Microsoft .NET Library,test,aeeca74077a414fe703eb0e257284d891217799fc8f4da632b9a54f873c38916
