@@ -24,7 +24,7 @@ jobs:
       NUGET_EVIDENCE: ${{ github.workspace }}-nuget-evidence
     steps:
       - name: "Checkout Repository"
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -48,7 +48,7 @@ jobs:
 
       - name: "Dependency Review"
         id: review
-        uses: actions/dependency-review-action@3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261 # v4
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           # GitHub submits the NuGet snapshot in a separate job that can finish later.
           retry-on-snapshot-warnings: true

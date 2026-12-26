@@ -33,7 +33,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -125,7 +125,7 @@ jobs:
 
       - name: Upload build logs
         if: success() || failure()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-logs-${{ matrix.os }}
           path: ./artifacts/logs/
@@ -144,7 +144,7 @@ jobs:
         if:
           always() && (steps.test-windows.outcome == 'success' || steps.test-windows.outcome == 'failure' ||
           steps.test-linux.outcome == 'success' || steps.test-linux.outcome == 'failure')
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results-${{ matrix.os }}
           path: ./artifacts/TestResults/**/*.trx
@@ -154,14 +154,14 @@ jobs:
         if:
           always() && (steps.test-windows.outcome == 'success' || steps.test-windows.outcome == 'failure' ||
           steps.test-linux.outcome == 'success' || steps.test-linux.outcome == 'failure')
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-report-${{ matrix.os }}
           path: ./artifacts/CoverageReport/
           if-no-files-found: ignore
 
       - name: Upload binaries
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: success()
         with:
           name: binaries-${{ matrix.os }}
@@ -172,7 +172,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # Only upload packages from Windows build (Linux doesn't build all packages)
         if: success() && matrix.os == 'windows-latest'
         with:
@@ -200,7 +200,7 @@ jobs:
           dotnet sbom-tool generate -b $output -bc ./ -pn Qwiq -pv ${{ steps.nbgv.outputs.version }} -ps "Qwiq Contributors" -nsb "${{ github.server_url }}/${{ github.repository }}" -m ./artifacts/sbom
 
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: success()
         with:
           name: sbom-${{ matrix.os }}
