@@ -111,59 +111,75 @@ namespace Qwiq.Fields
     public class FieldDefinitionValidationTests
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_null_name_throws_ArgumentException()
         {
-            _ = new FieldDefinition("System.Title", null!);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition("System.Title", null!);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_empty_name_throws_ArgumentException()
         {
-            _ = new FieldDefinition("System.Title", string.Empty);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition("System.Title", string.Empty);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_whitespace_name_throws_ArgumentException()
         {
-            _ = new FieldDefinition("System.Title", "   ");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition("System.Title", "   ");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_null_referenceName_throws_ArgumentException()
         {
-            _ = new FieldDefinition(null!, "Title");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition(null!, "Title");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_empty_referenceName_throws_ArgumentException()
         {
-            _ = new FieldDefinition(string.Empty, "Title");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition(string.Empty, "Title");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_whitespace_referenceName_throws_ArgumentException()
         {
-            _ = new FieldDefinition("   ", "Title");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition("   ", "Title");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_id_null_name_throws_ArgumentException()
         {
-            _ = new FieldDefinition(1, "System.Title", null!);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition(1, "System.Title", null!);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void FieldDefinition_with_id_null_referenceName_throws_ArgumentException()
         {
-            _ = new FieldDefinition(1, null!, "Title");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new FieldDefinition(1, null!, "Title");
+            });
         }
     }
 

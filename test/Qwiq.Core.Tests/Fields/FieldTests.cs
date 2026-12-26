@@ -121,20 +121,24 @@ namespace Qwiq.Fields
     public class FieldValidationTests
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Field_with_null_revision_throws_ArgumentNullException()
         {
-            var fieldDefinition = MockFieldDefinition.Create("System.Title");
-            _ = new Field(null!, fieldDefinition);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                var fieldDefinition = MockFieldDefinition.Create("System.Title");
+                _ = new Field(null!, fieldDefinition);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
         public void Field_with_null_fieldDefinition_throws_ArgumentNullException()
         {
-            var workItemType = new MockWorkItemType("Task");
-            var revision = new Revision(workItemType.FieldDefinitions, 1);
-            _ = new Field(revision, null!);
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
+            {
+                var workItemType = new MockWorkItemType("Task");
+                var revision = new Revision(workItemType.FieldDefinitions, 1);
+                _ = new Field(revision, null!);
+            });
         }
     }
 

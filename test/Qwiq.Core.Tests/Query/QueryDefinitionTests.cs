@@ -60,52 +60,66 @@ namespace Qwiq.Query
     public class QueryDefinitionValidationTests
     {
         [TestMethod]
-        [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void QueryDefinition_with_empty_guid_throws_ArgumentOutOfRangeException()
         {
-            _ = new MockQueryDefinition(Guid.Empty, "Query", "SELECT * FROM WorkItems", "/path");
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.Empty, "Query", "SELECT * FROM WorkItems", "/path");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryDefinition_with_null_name_throws_ArgumentException()
         {
-            _ = new MockQueryDefinition(Guid.NewGuid(), null!, "SELECT * FROM WorkItems", "/path");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.NewGuid(), null!, "SELECT * FROM WorkItems", "/path");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryDefinition_with_empty_name_throws_ArgumentException()
         {
-            _ = new MockQueryDefinition(Guid.NewGuid(), string.Empty, "SELECT * FROM WorkItems", "/path");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.NewGuid(), string.Empty, "SELECT * FROM WorkItems", "/path");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryDefinition_with_null_wiql_throws_ArgumentException()
         {
-            _ = new MockQueryDefinition(Guid.NewGuid(), "Query", null!, "/path");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.NewGuid(), "Query", null!, "/path");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryDefinition_with_empty_wiql_throws_ArgumentException()
         {
-            _ = new MockQueryDefinition(Guid.NewGuid(), "Query", string.Empty, "/path");
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.NewGuid(), "Query", string.Empty, "/path");
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryDefinition_with_null_path_throws_ArgumentException()
         {
-            _ = new MockQueryDefinition(Guid.NewGuid(), "Query", "SELECT * FROM WorkItems", null!);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.NewGuid(), "Query", "SELECT * FROM WorkItems", null!);
+            });
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void QueryDefinition_with_empty_path_throws_ArgumentException()
         {
-            _ = new MockQueryDefinition(Guid.NewGuid(), "Query", "SELECT * FROM WorkItems", string.Empty);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+            {
+                _ = new MockQueryDefinition(Guid.NewGuid(), "Query", "SELECT * FROM WorkItems", string.Empty);
+            });
         }
     }
 

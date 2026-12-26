@@ -45,7 +45,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public new void Converted_value_contains_a_expected_number_of_results()
+        public override void Converted_value_contains_a_expected_number_of_results()
         {
             // Duplicate display names resolve to one unique result
             var kvp = (Dictionary<string, object>)ConvertedValue;
@@ -72,7 +72,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public new void Converted_value_contains_a_expected_number_of_results()
+        public override void Converted_value_contains_a_expected_number_of_results()
         {
             // Duplicate combo strings resolve to one unique result
             var kvp = (Dictionary<string, object>)ConvertedValue;
@@ -178,7 +178,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public void Converted_value_result_is_expected_value()
+        public virtual void Converted_value_result_is_expected_value()
         {
             // In a single-user sandbox, the alias should be returned
             var result = (string)ConvertedValue;
@@ -188,7 +188,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public new void Converted_value_contains_a_single_result()
+        public override void Converted_value_contains_a_single_result()
         {
             var result = (string)ConvertedValue;
             result.ShouldNotBeNull();
@@ -219,7 +219,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public new void Converted_value_contains_a_single_result()
+        public override void Converted_value_contains_a_single_result()
         {
             var result = (string)ConvertedValue;
             result.ShouldNotBeNull();
@@ -228,7 +228,7 @@ namespace Qwiq.Mapper.Identity
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("SOAP")]
-        public new void Converted_value_result_is_expected_value()
+        public override void Converted_value_result_is_expected_value()
         {
             ((string)ConvertedValue).ShouldBe(TestData.TestUserAlias, Comparer.OrdinalIgnoreCase);
         }
