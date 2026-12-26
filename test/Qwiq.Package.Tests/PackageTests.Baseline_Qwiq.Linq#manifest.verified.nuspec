@@ -15,7 +15,7 @@
     <dependencies>
       <group targetFramework="net10.0">
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
@@ -27,7 +27,7 @@
       </group>
       <group targetFramework=".NETFramework4.7.2">
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
@@ -38,7 +38,7 @@
       </group>
       <group targetFramework=".NETFramework4.8">
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />
@@ -49,7 +49,7 @@
       </group>
       <group targetFramework=".NETFramework4.8.1">
         <dependency id="Qwiq.Core" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
         <dependency id="Microsoft.IdentityModel.JsonWebTokens" version="6.34.0" exclude="Build,Analyzers" />

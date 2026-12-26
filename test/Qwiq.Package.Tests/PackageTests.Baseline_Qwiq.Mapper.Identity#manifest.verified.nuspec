@@ -18,7 +18,7 @@
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Mapper" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="FastMember" version="1.5.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
@@ -34,7 +34,7 @@
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Mapper" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="FastMember" version="1.5.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
@@ -49,7 +49,7 @@
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Mapper" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="FastMember" version="1.5.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
@@ -64,7 +64,7 @@
         <dependency id="Qwiq.Identity" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Linq" version="*" exclude="Build,Analyzers" />
         <dependency id="Qwiq.Mapper" version="*" exclude="Build,Analyzers" />
-        <dependency id="Castle.Core" version="5.1.1" exclude="Build,Analyzers" />
+        <dependency id="Castle.Core" version="5.2.1" exclude="Build,Analyzers" />
         <dependency id="FastMember" version="1.5.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.AspNet.WebApi.Client" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Identity.Client" version="4.61.3" exclude="Build,Analyzers" />
