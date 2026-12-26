@@ -6,13 +6,21 @@ namespace Qwiq.Client.Soap
     {
         internal WorkItemStoreConfiguration()
         {
-            WorkItemExpand = WorkItemExpand.All;
-            DefaultFields = CoreFieldRefNames.All;
+            _workItemExpand = WorkItemExpand.All;
+            _defaultFields = CoreFieldRefNames.All;
         }
+
+        private IEnumerable<string>? _defaultFields;
+
+        private WorkItemExpand _workItemExpand;
 
         /// <inheritdoc/>
         ///
-        public override IEnumerable<string>? DefaultFields { get; set; }
+        public override IEnumerable<string>? DefaultFields
+        {
+            get => _defaultFields;
+            set => _defaultFields = value;
+        }
 
         /// <inheritdoc/>
         ///
@@ -20,6 +28,10 @@ namespace Qwiq.Client.Soap
 
         /// <inheritdoc/>
         ///
-        public override WorkItemExpand WorkItemExpand { get; set; }
+        public override WorkItemExpand WorkItemExpand
+        {
+            get => _workItemExpand;
+            set => _workItemExpand = value;
+        }
     }
 }

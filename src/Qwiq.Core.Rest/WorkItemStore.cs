@@ -262,13 +262,10 @@ namespace Qwiq.Client.Rest
 
         private void Dispose(bool disposing)
         {
-            if (disposing)
+            if (disposing && NativeWorkItemStore != null && NativeWorkItemStore.IsValueCreated)
             {
-                if (NativeWorkItemStore != null && NativeWorkItemStore.IsValueCreated)
-                {
-                    NativeWorkItemStore?.Value?.Dispose();
-                    NativeWorkItemStore = null;
-                }
+                NativeWorkItemStore.Value?.Dispose();
+                NativeWorkItemStore = null;
             }
         }
 

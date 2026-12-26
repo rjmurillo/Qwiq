@@ -80,22 +80,17 @@ namespace Qwiq
                 var domain = GetAttribute(IdentityAttributeTags.Domain, string.Empty);
                 var account = GetAttribute(IdentityAttributeTags.AccountName, string.Empty);
 
-                if (UniqueUserId == IdentityConstants.ActiveUniqueId)
-                {
-                    _uniqueName = string.IsNullOrEmpty(domain)
-                                      ? account
-                                      : string.Format(
-                                          CultureInfo.InvariantCulture,
-                                          IdentityConstants.DomainQualifiedAccountNameFormat,
-                                          domain,
-                                          account);
-                }
-                else
-                {
-                    _uniqueName = string.IsNullOrEmpty(domain)
-                                      ? $"{account}:{UniqueUserId.ToString(CultureInfo.InvariantCulture)}"
-                                      : $"{string.Format(CultureInfo.InvariantCulture, IdentityConstants.DomainQualifiedAccountNameFormat, domain, account)}:{UniqueUserId.ToString(CultureInfo.InvariantCulture)}";
-                }
+                var qualifiedName = string.IsNullOrEmpty(domain)
+                                        ? account
+                                        : string.Format(
+                                            CultureInfo.InvariantCulture,
+                                            IdentityConstants.DomainQualifiedAccountNameFormat,
+                                            domain,
+                                            account);
+
+                _uniqueName = UniqueUserId == IdentityConstants.ActiveUniqueId
+                                  ? qualifiedName
+                                  : $"{qualifiedName}:{UniqueUserId.ToString(CultureInfo.InvariantCulture)}";
 
                 return _uniqueName!;
             }
@@ -126,10 +121,7 @@ namespace Qwiq
 
         public override string ToString()
         {
-            // Call of .ToString to avoid boxing Guid to Object
-            // ReSharper disable RedundantToStringCallForValueType
-            return $"Identity {TeamFoundationId.ToString()} (IdentityType: {(Descriptor == null ? string.Empty : Descriptor.IdentityType)}; Identifier: {(Descriptor == null ? string.Empty : Descriptor.Identifier)}; DisplayName: {DisplayName})";
-            // ReSharper restore RedundantToStringCallForValueType
+            return $"Identity {TeamFoundationId} (IdentityType: {(Descriptor == null ? string.Empty : Descriptor.IdentityType)}; Identifier: {(Descriptor == null ? string.Empty : Descriptor.Identifier)}; DisplayName: {DisplayName})";
         }
     }
 }

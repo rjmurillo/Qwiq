@@ -21,8 +21,8 @@ namespace Qwiq
             unchecked
             {
                 var hash = 27;
-                hash = (13 * hash) ^ obj.SourceId.GetHashCode();
-                hash = (13 * hash) ^ obj.TargetId.GetHashCode();
+                hash = (13 * hash) ^ obj.SourceId;
+                hash = (13 * hash) ^ obj.TargetId;
 
                 return hash;
             }

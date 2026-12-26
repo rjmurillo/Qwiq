@@ -22,7 +22,7 @@ namespace Qwiq
         {
             if (ReferenceEquals(obj, null)) return 0;
 
-            return 351 ^ obj.Id.GetHashCode();
+            return 351 ^ obj.Id;
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Performance", "CA1812:AvoidUninstantiatedInternalClasses")]
