@@ -250,7 +250,7 @@ namespace Qwiq.Client.Rest
 
             // REVIEW: Closure variable "ends" allocates, preventing local cache
             // REVIEW: Delegate for ctor of Lazy also allocates
-            var ends = new Lazy<WorkItemLinkTypeEndCollection>(WorkItemLinkTypeEndValueFactory);
+            var ends = new Lazy<IWorkItemLinkTypeEndCollection>(GetLinkTypes);
             var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
 
             foreach (var t in result.WorkItemRelations)
@@ -314,11 +314,6 @@ namespace Qwiq.Client.Rest
                     yield return _workItemStore.Configuration.ProxyCreationEnabled ? wi.AsProxy() : wi;
                 }
             }
-        }
-
-        private WorkItemLinkTypeEndCollection WorkItemLinkTypeEndValueFactory()
-        {
-            return (WorkItemLinkTypeEndCollection)GetLinkTypes();
         }
     }
 }
