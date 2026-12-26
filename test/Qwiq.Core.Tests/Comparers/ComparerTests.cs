@@ -311,7 +311,7 @@ namespace Qwiq.Comparers
     [TestClass]
     public class Given_GenericComparer_with_same_reference : ContextSpecification
     {
-        private string _item = "test";
+        private readonly string _item = "test";
 
         [TestMethod]
         public void Then_same_reference_returns_true()
@@ -528,12 +528,12 @@ namespace Qwiq.Comparers
     [TestClass]
     public class Given_GenericComparer_with_object_values : ContextSpecification
     {
-        private class SimpleObject
+        private sealed class SimpleObject
         {
             public int Value { get; set; }
 
             public override bool Equals(object? obj) => obj is SimpleObject other && Value == other.Value;
-            public override int GetHashCode() => Value.GetHashCode();
+            public override int GetHashCode() => Value;
         }
 
         [TestMethod]
@@ -563,12 +563,12 @@ namespace Qwiq.Comparers
     [TestClass]
     public class Given_GenericComparer_Compare_with_IEquatable : ContextSpecification
     {
-        private class EquatableOnly : IEquatable<EquatableOnly>
+        private sealed class EquatableOnly : IEquatable<EquatableOnly>
         {
             public int Value { get; set; }
             public bool Equals(EquatableOnly? other) => other != null && Value == other.Value;
             public override bool Equals(object? obj) => obj is EquatableOnly other && Equals(other);
-            public override int GetHashCode() => Value.GetHashCode();
+            public override int GetHashCode() => Value;
         }
 
         [TestMethod]
