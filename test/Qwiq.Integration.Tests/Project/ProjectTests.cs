@@ -94,9 +94,8 @@ namespace Qwiq.Project
         public void Each_project_contains_the_same_WorkItemTypes_with_the_same_FieldDefinitions()
         {
             var exceptions = new List<Exception>();
-            foreach (var wit in SoapProject.WorkItemTypes)
+            foreach (var sw in SoapProject.WorkItemTypes)
             {
-                var sw = wit;
                 try
                 {
                     var rw = RestProject.WorkItemTypes[sw.Name!];

@@ -59,16 +59,13 @@ namespace Qwiq.Mocks
 
         public virtual T PopulateInstance(T instance)
         {
-            foreach (
-                var property in
-                typeof(T).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.SetProperty))
+            // Skip the properties that we can't set and the properties that the caller excluded
+            var properties = typeof(T)
+                .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.SetProperty)
+                .Where(p => p.GetSetMethod() != null && !_propertiesToSkip.Contains(p.Name));
+
+            foreach (var property in properties)
             {
-                // If we can't set the property, don't bother
-                if (property.GetSetMethod() == null) continue;
-
-                // If we should skip the source property
-                if (_propertiesToSkip.Contains(property.Name)) continue;
-
                 var value = GetRandomValue(instance, property.Name, property.PropertyType);
                 try
                 {
