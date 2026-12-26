@@ -16,7 +16,7 @@ namespace Qwiq.ExtensionsTests
 
         public override void When()
         {
-            _result = ((object?)null).ToUsefulString();
+            _result = default(object).ToUsefulString();
         }
 
         [TestMethod]
@@ -34,7 +34,8 @@ namespace Qwiq.ExtensionsTests
 
         public override void When()
         {
-            _result = ((object)TestString).ToUsefulString();
+            object value = TestString;
+            _result = value.ToUsefulString();
         }
 
         [TestMethod]
@@ -51,7 +52,8 @@ namespace Qwiq.ExtensionsTests
 
         public override void When()
         {
-            _result = ((object)"Hello\nWorld\r").ToUsefulString();
+            object value = "Hello\nWorld\r";
+            _result = value.ToUsefulString();
         }
 
         [TestMethod]
@@ -109,7 +111,8 @@ namespace Qwiq.ExtensionsTests
 
         public override void When()
         {
-            _result = ((object)_date).ToUsefulString();
+            object value = _date;
+            _result = value.ToUsefulString();
         }
 
         [TestMethod]
@@ -128,7 +131,8 @@ namespace Qwiq.ExtensionsTests
         public override void When()
         {
             var list = new List<int> { 1, 2, 3 };
-            _result = ((object)list).ToUsefulString();
+            object value = list;
+            _result = value.ToUsefulString();
         }
 
         [TestMethod]
@@ -159,7 +163,8 @@ namespace Qwiq.ExtensionsTests
 
         public override void When()
         {
-            _result = ((object)_testObject).ToUsefulString();
+            object value = _testObject;
+            _result = value.ToUsefulString();
         }
 
         [TestMethod]
@@ -188,7 +193,8 @@ namespace Qwiq.ExtensionsTests
 
         public override void When()
         {
-            _result = ((object)_testObject).ToUsefulString();
+            object value = _testObject;
+            _result = value.ToUsefulString();
         }
 
         [TestMethod]

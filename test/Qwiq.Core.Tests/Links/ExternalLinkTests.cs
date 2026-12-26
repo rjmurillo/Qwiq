@@ -227,7 +227,8 @@ namespace Qwiq.Links
 
         public override void When()
         {
-            _result = _link.Equals(_link);
+            var sameReference = _link;
+            _result = _link.Equals(sameReference);
         }
 
         [TestMethod]

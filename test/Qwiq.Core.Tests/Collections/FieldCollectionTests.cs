@@ -122,14 +122,14 @@ namespace Qwiq.Collections
         [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_indexer_with_negative_index_throws()
         {
-            var _ = _fieldCollection[-1];
+            _ = _fieldCollection[-1];
         }
 
         [TestMethod]
         [ExpectedException(typeof(ArgumentOutOfRangeException))]
         public void Then_indexer_with_index_beyond_count_throws()
         {
-            var _ = _fieldCollection[_definitions.Count + 1];
+            _ = _fieldCollection[_definitions.Count + 1];
         }
     }
 
@@ -153,7 +153,7 @@ namespace Qwiq.Collections
         [ExpectedException(typeof(ArgumentNullException))]
         public void Then_indexer_by_name_with_null_throws()
         {
-            var _ = _fieldCollection[null!];
+            _ = _fieldCollection[null!];
         }
     }
 
@@ -482,7 +482,7 @@ namespace Qwiq.Collections
             });
             _fieldCollection = new MockFieldCollection(_workItem, wit.FieldDefinitions);
             // Access a field to populate the cache
-            var _ = _fieldCollection["Title"];
+            _ = _fieldCollection["Title"];
         }
 
         [TestMethod]

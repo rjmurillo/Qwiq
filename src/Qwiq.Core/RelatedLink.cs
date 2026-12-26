@@ -39,7 +39,7 @@ namespace Qwiq
             unchecked
             {
                 var hash = 27;
-                hash = (13 * hash) ^ RelatedWorkItemId.GetHashCode();
+                hash = (13 * hash) ^ RelatedWorkItemId;
                 hash = (13 * hash) ^ (LinkTypeEnd != null ? WorkItemLinkTypeEndComparer.Default.GetHashCode(LinkTypeEnd) : 0);
 
                 return hash;

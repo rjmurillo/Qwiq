@@ -30,9 +30,9 @@ namespace Qwiq.Client.Rest
 
         public override IIdentityDescriptor Descriptor => _descriptor.Value;
 
-        public override string DisplayName { get; }
+        public sealed override string DisplayName { get; }
 
-        public override bool IsContainer { get; }
+        public sealed override bool IsContainer { get; }
 
         public override string? GetAttribute(string name, string? defaultValue)
         {
