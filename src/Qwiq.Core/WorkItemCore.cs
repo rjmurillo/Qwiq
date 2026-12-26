@@ -79,7 +79,11 @@ namespace Qwiq
         {
             var value = GetValue(name);
 
-            if (value == null) if (typeof(T) == typeof(string)) return (T)(object)string.Empty;
+            if (value == null && typeof(T) == typeof(string))
+            {
+                object empty = string.Empty;
+                return (T)empty;
+            }
 
             return TypeParser.Default.Parse(value, default(T)!);
         }

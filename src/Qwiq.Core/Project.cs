@@ -78,7 +78,7 @@ namespace Qwiq
 
         public override string ToString()
         {
-            FormattableString s = $"{Guid.ToString()} ({Name})";
+            FormattableString s = $"{Guid} ({Name})";
             return s.ToString(CultureInfo.InvariantCulture);
         }
 
