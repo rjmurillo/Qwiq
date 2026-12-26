@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 namespace Qwiq.Mocks
 {
@@ -12,11 +13,11 @@ namespace Qwiq.Mocks
 
         private static IEnumerable<IWorkItemClassificationNode<int>> BuildNode(NodeType type)
         {
-            string path = "\\";
+            var path = new StringBuilder("\\");
             for (int j = 1; j < 4; j++)
             {
-                path += j + "\\";
-                yield return new WorkItemClassificationNode<int>(j, type, path, new Uri("http://localhost/nodes/" + j));
+                path.Append(j).Append('\\');
+                yield return new WorkItemClassificationNode<int>(j, type, path.ToString(), new Uri("http://localhost/nodes/" + j));
             }
         }
     }

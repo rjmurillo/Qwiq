@@ -97,14 +97,7 @@ namespace Qwiq.Mocks
                     value = Randomizer.Instance.NextSystemId();
                     break;
                 case "System.Nullable`1[System.Int32]":
-                    if (randomizer.ShouldEnter())
-                    {
-                        value = randomizer.NextSystemId();
-                    }
-                    else
-                    {
-                        value = null;
-                    }
+                    value = randomizer.ShouldEnter() ? randomizer.NextSystemId() : null;
                     break;
                 case "System.String":
                     if (StringComparer.OrdinalIgnoreCase.Equals("AssignedTo", propertyName)
@@ -166,7 +159,7 @@ namespace Qwiq.Mocks
                     break;
 
                 default:
-                    Trace.TraceInformation($"{propertyType.ToString()} is an unrecognized type. Create new instance of System.Object");
+                    Trace.TraceInformation($"{propertyType} is an unrecognized type. Create new instance of System.Object");
                     value = new object();
                     break;
             }

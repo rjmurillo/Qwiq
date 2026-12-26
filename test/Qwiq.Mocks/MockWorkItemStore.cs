@@ -143,13 +143,11 @@ namespace Qwiq.Mocks
             var newProjects = new List<IProject>();
             foreach (var project in Projects)
             {
-                if (!missingWits.ContainsKey(project))
+                if (!missingWits.TryGetValue(project, out var wits))
                 {
                     newProjects.Add(project);
                     continue;
                 }
-
-                var wits = missingWits[project];
 
                 if (wits.Count == 0)
                 {
