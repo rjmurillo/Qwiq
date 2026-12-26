@@ -44,9 +44,8 @@ namespace Qwiq
         {
             if (ReferenceEquals(obj, null)) return 0;
             var hash = 27;
-            foreach (var item in obj.OrderBy(p => p.Id))
+            foreach (var itemHash in obj.OrderBy(p => p.Id).Select(p => p.GetHashCode()))
             {
-                var itemHash = item.GetHashCode();
                 hash = (13 * hash) ^ itemHash;
             }
             return hash;

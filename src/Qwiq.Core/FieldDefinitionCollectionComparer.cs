@@ -72,9 +72,8 @@ namespace Qwiq
 
             // IMPORTANT: The collections must be in the same order to produce the same hash
             var hash = 27;
-            foreach (var definition in obj.Where(SkippedFieldsPredicate).OrderBy(p => p.ReferenceName))
+            foreach (var defHash in obj.Where(SkippedFieldsPredicate).OrderBy(p => p.ReferenceName).Select(p => p.GetHashCode()))
             {
-                var defHash = definition.GetHashCode();
                 hash = (13 * hash) ^ defHash;
             }
 
