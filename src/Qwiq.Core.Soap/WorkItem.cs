@@ -184,7 +184,7 @@ namespace Qwiq.Client.Soap
             set => _item.Title = value;
         }
 
-        public override string Url { get; }
+        public sealed override string Url { get; }
 
         public override void ApplyRules(bool doNotUpdateChangedBy = false)
         {

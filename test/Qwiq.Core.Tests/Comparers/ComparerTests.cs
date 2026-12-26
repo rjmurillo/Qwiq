@@ -311,7 +311,7 @@ namespace Qwiq.Comparers
     [TestClass]
     public class Given_GenericComparer_with_same_reference : ContextSpecification
     {
-        private string _item = "test";
+        private readonly string _item = "test";
 
         [TestMethod]
         public void Then_same_reference_returns_true()
@@ -338,7 +338,9 @@ namespace Qwiq.Comparers
         [TestMethod]
         public void Then_Compare_returns_zero_for_equal()
         {
-            GenericComparer<int>.Default.Compare(42, 42).ShouldBe(0);
+            var left = 42;
+            var right = 42;
+            GenericComparer<int>.Default.Compare(left, right).ShouldBe(0);
         }
 
         [TestMethod]
@@ -366,7 +368,9 @@ namespace Qwiq.Comparers
         [TestMethod]
         public void Then_null_null_returns_zero()
         {
-            GenericComparer<int?>.Default.Compare(null, null).ShouldBe(0);
+            int? left = null;
+            int? right = null;
+            GenericComparer<int?>.Default.Compare(left, right).ShouldBe(0);
         }
 
         [TestMethod]
@@ -384,7 +388,9 @@ namespace Qwiq.Comparers
         [TestMethod]
         public void Then_equal_values_return_zero()
         {
-            GenericComparer<int?>.Default.Compare(42, 42).ShouldBe(0);
+            int? left = 42;
+            int? right = 42;
+            GenericComparer<int?>.Default.Compare(left, right).ShouldBe(0);
         }
     }
 
@@ -522,12 +528,12 @@ namespace Qwiq.Comparers
     [TestClass]
     public class Given_GenericComparer_with_object_values : ContextSpecification
     {
-        private class SimpleObject
+        private sealed class SimpleObject
         {
             public int Value { get; set; }
 
             public override bool Equals(object? obj) => obj is SimpleObject other && Value == other.Value;
-            public override int GetHashCode() => Value.GetHashCode();
+            public override int GetHashCode() => Value;
         }
 
         [TestMethod]
@@ -557,12 +563,12 @@ namespace Qwiq.Comparers
     [TestClass]
     public class Given_GenericComparer_Compare_with_IEquatable : ContextSpecification
     {
-        private class EquatableOnly : IEquatable<EquatableOnly>
+        private sealed class EquatableOnly : IEquatable<EquatableOnly>
         {
             public int Value { get; set; }
             public bool Equals(EquatableOnly? other) => other != null && Value == other.Value;
             public override bool Equals(object? obj) => obj is EquatableOnly other && Equals(other);
-            public override int GetHashCode() => Value.GetHashCode();
+            public override int GetHashCode() => Value;
         }
 
         [TestMethod]

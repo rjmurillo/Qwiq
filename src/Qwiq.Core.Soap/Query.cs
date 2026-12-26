@@ -28,11 +28,7 @@ namespace Qwiq.Client.Soap
 
             var lt = _query.GetLinkTypes();
             var lte = new List<IWorkItemLinkTypeEnd>(lt.Length);
-            foreach (var l in lt)
-            {
-                var item = new WorkItemLinkTypeEnd(l);
-                lte.Add(item);
-            }
+            lte.AddRange(lt.Select(l => new WorkItemLinkTypeEnd(l)));
 
             var retval = new WorkItemLinkTypeEndCollection(lte);
             _linkTypes = retval;
