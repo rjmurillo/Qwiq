@@ -132,7 +132,7 @@ namespace Qwiq.WorkItemExtensionsTests
         public void Then_throws_ArgumentNullException()
         {
             using var store = new MockWorkItemStore();
-            ((IWorkItem)null!).AddParentLink(store, 123);
+            default(IWorkItem)!.AddParentLink(store, 123);
         }
     }
 
@@ -230,7 +230,7 @@ namespace Qwiq.WorkItemExtensionsTests
         public void Then_throws_ArgumentNullException()
         {
             using var store = new MockWorkItemStore();
-            ((IWorkItem)null!).AddChildLink(store, 123);
+            default(IWorkItem)!.AddChildLink(store, 123);
         }
     }
 
@@ -328,7 +328,7 @@ namespace Qwiq.WorkItemExtensionsTests
         public void Then_throws_ArgumentNullException()
         {
             using var store = new MockWorkItemStore();
-            ((IWorkItem)null!).AddChildrenLink(store, 1, 2, 3);
+            default(IWorkItem)!.AddChildrenLink(store, 1, 2, 3);
         }
     }
 
@@ -555,7 +555,7 @@ namespace Qwiq.WorkItemExtensionsTests
         [ExpectedException(typeof(ArgumentNullException))]
         public void Then_throws_ArgumentNullException()
         {
-            ((IEnumerable<IWorkItem>)null!).ToWorkItemCollection();
+            default(IEnumerable<IWorkItem>)!.ToWorkItemCollection();
         }
     }
 
