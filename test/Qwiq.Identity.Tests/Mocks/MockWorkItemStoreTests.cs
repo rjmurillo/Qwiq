@@ -131,7 +131,7 @@ namespace Qwiq.Mocks
         {
             IWorkItemStore? store = null;
 
-            Assert.ThrowsException<ArgumentNullException>(() => new MockFieldDefinitionCollection(store!));
+            Assert.ThrowsExactly<ArgumentNullException>(() => new MockFieldDefinitionCollection(store!));
         }
     }
 
@@ -190,7 +190,7 @@ namespace Qwiq.Mocks
             var field = new MockField(MockFieldDefinition.Create("Custom"), "a");
             _ = new MockWorkItem("Bug", field);
 
-            Assert.ThrowsException<InvalidOperationException>(() => new MockWorkItem("Bug", field));
+            Assert.ThrowsExactly<InvalidOperationException>(() => new MockWorkItem("Bug", field));
         }
     }
 
