@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
@@ -27,9 +28,8 @@ namespace Qwiq.Client.Rest
                 yield break;
             }
 
-            foreach (var n in collection)
+            foreach (var e in collection.Select(n => new LevelOrderEnumerator(n)))
             {
-                var e = new LevelOrderEnumerator(n);
                 while (e.MoveNext())
                 {
                     Debug.Assert(e.Current != null, "e.Current != null");

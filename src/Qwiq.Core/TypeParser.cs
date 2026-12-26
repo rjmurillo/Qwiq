@@ -162,14 +162,7 @@ namespace Qwiq
                         var val = (string)value;
                         if (string.IsNullOrEmpty(val))
                         {
-                            if (defaultValueIsNull)
-                            {
-                                return destinationType.GetDefaultValueOfType();
-                            }
-                            else
-                            {
-                                return defaultValue;
-                            }
+                            return defaultValueIsNull ? destinationType.GetDefaultValueOfType() : defaultValue;
                         }
                     }
                     break;
@@ -242,22 +235,18 @@ namespace Qwiq
                     // Fall through to try other conversion strategies.
                 }
 
-            if (value != null)
-            {
-                var val = value.ToString();
-                if (!string.IsNullOrEmpty(val))
-                    if (typeConverter.IsValid(val))
-                        try
-                        {
-                            result = typeConverter.ConvertFromString(val);
-                            return true;
-                        }
-                        catch
-                        {
-                            // Intentionally empty: ConvertFromString may fail even when IsValid returns true.
-                            // Fall through to return null result.
-                        }
-            }
+            var val = value.ToString();
+            if (!string.IsNullOrEmpty(val) && typeConverter.IsValid(val))
+                try
+                {
+                    result = typeConverter.ConvertFromString(val);
+                    return true;
+                }
+                catch
+                {
+                    // Intentionally empty: ConvertFromString may fail even when IsValid returns true.
+                    // Fall through to return null result.
+                }
 
             result = null;
             return false;

@@ -150,7 +150,7 @@ namespace Qwiq.Client.Soap
 
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing) if (_tfs.IsValueCreated) _tfs.Value?.Dispose();
+            if (disposing && _tfs.IsValueCreated) _tfs.Value?.Dispose();
         }
     }
 }

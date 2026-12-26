@@ -231,16 +231,14 @@ namespace Qwiq.Client.Rest
             // Eager loading for the link type ID (which is not returned by the REST API) causes ~250ms delay
             var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
 
-            // To avoid an enumerator allocation we are forcing the cast
-            var result2 = (List<WorkItemLink>)result.WorkItemRelations;
-            var retval = new List<IWorkItemLinkInfo>(result2.Count + 1);
+            var retval = new List<IWorkItemLinkInfo>();
             var ends = GetLinkTypes();
 
-            for (var index = 0; index < result2.Count; index++)
+            foreach (var link in result.WorkItemRelations)
             {
-                var end = FindLinkTypeEnd(ends, result2[index].Rel);
+                var end = FindLinkTypeEnd(ends, link.Rel);
                 // end can be null if the link type is not found - WorkItemLinkInfo constructor accepts nullable
-                retval.Add(_workItemStore.CreateLinkInfo(result2[index].Source?.Id ?? 0, result2[index].Target?.Id ?? 0, new Lazy<IWorkItemLinkTypeEnd?>(() => end)));
+                retval.Add(_workItemStore.CreateLinkInfo(link.Source?.Id ?? 0, link.Target?.Id ?? 0, new Lazy<IWorkItemLinkTypeEnd?>(() => end)));
             }
 
             return retval.AsReadOnly();
@@ -255,13 +253,8 @@ namespace Qwiq.Client.Rest
             var ends = new Lazy<WorkItemLinkTypeEndCollection>(WorkItemLinkTypeEndValueFactory);
             var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
 
-            // To avoid an enumerator allocation we are forcing the cast
-            var result2 = (List<WorkItemLink>)result.WorkItemRelations;
-
-            for (var i = 0; i < result2.Count; i++)
+            foreach (var t in result.WorkItemRelations)
             {
-                WorkItemLink t = result2[i];
-
                 // REVIEW: Closure allocation: workItemLink + ends outer closure
                 IWorkItemLinkTypeEnd? EndValueFactory()
                 {
@@ -280,14 +273,9 @@ namespace Qwiq.Client.Rest
             if (_ids == null && _query != null)
             {
                 var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
-                if (!result.WorkItems.Any()) return EmptyWorkItems;
-                _ids = new HashSet<int>();
-                var items = (List<WorkItemReference>)result.WorkItems;
-                for (var i = 0; i < items.Count; i++)
-                {
-                    var wir = items[i];
-                    _ids.Add(wir.Id);
-                }
+                var ids = new HashSet<int>(result.WorkItems.Select(item => item.Id));
+                if (ids.Count == 0) return EmptyWorkItems;
+                _ids = ids;
             }
 
             if (_ids == null) return EmptyWorkItems;
@@ -303,14 +291,9 @@ namespace Qwiq.Client.Rest
             if (_ids == null && _query != null)
             {
                 var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
-                if (!result.WorkItems.Any()) yield break;
-                _ids = new HashSet<int>();
-                var items = (List<WorkItemReference>)result.WorkItems;
-                for (var i = 0; i < items.Count; i++)
-                {
-                    var wir = items[i];
-                    _ids.Add(wir.Id);
-                }
+                var ids = new HashSet<int>(result.WorkItems.Select(item => item.Id));
+                if (ids.Count == 0) yield break;
+                _ids = ids;
             }
 
             if (_ids == null) yield break;
