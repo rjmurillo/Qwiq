@@ -66,6 +66,12 @@
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "automerge": true
+    },
+    {
+      "description": "Automerge minor and patch updates after a 7 day publish probation (Richard's direction, 2026-12-29). Placed last so the probation floor applies to every minor and patch automerge above, and so production minor updates automerge as well, not only patches.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "minimumReleaseAge": "7 days"
     }
   ],
   "vulnerabilityAlerts": {
